@@ -1277,6 +1277,27 @@
    "fin": "2025",
    "added": "",
    "photo": ""
+  },
+  {
+   "id": "bmxks0advbs84",
+   "r": "Champions Coffee",
+   "n": "Pulse",
+   "o": "Blend",
+   "p": "Natural, Sun-dried",
+   "v": "Red Catuai, Wild varieties",
+   "t": [
+    "Blackberry",
+    "Hazelnut",
+    "Cocoa",
+    "Caramel"
+   ],
+   "g": 250,
+   "e": 0,
+   "c": 0,
+   "status": "open",
+   "fin": "",
+   "added": "2026-12-12",
+   "photo": "photos/pmxkrzlqjg9ec.jpg"
   }
  ],
  "cafes": []
