@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <title>Finjan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Fredoka:wght@600;700&family=Manrope:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#faf8f4;--ink:#151412;--lime:#151412;--acc:#e2651b;--mute:#8c867b;--card:rgba(255,255,255,.7);--line:#ebe7df}
 *{box-sizing:border-box;min-width:0}
@@ -78,7 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 <p class="lede" id="sLine"></p>
 <div class="tile" id="sProj" hidden style="margin-top:4px"></div>
-<div class="tile" id="sCaf" hidden style="margin-top:8px;background:#ffe6d4!important"></div>
+<div class="tile" id="sCaf" hidden style="margin-top:8px"></div>
 <div class="nav"><span></span><button data-go="1">Next ›</button></div>
 </section>
 
@@ -886,6 +886,19 @@ return t.replace(/what you like/g,'what they like')
 function tpWalk(root){if(isOwner()||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('#tab-s,#ed,#cv form,.owner,script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
 const ns=[];while(w.nextNode())ns.push(w.currentNode);for(const n of ns){const v=tp(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
 new MutationObserver(ms=>{if(isOwner())return;for(const m of ms){if(m.type==='characterData'){const v=tp(m.target.nodeValue);if(v!==m.target.nodeValue)m.target.nodeValue=v}else m.addedNodes.forEach(n=>n.nodeType===3?(n.nodeValue=tp(n.nodeValue)):tpWalk(n))}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+
+/* Easter egg for L: tap the logo 5 times, enter 2205 (or type L2205 in Bags search) */
+function setClassic(on,fx){document.body.classList.toggle('classic',on);try{localStorage.setItem('fj_theme',on?'classic':'light')}catch(e){}
+const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=on?'#14112b':'#faf8f4';
+if(fx){const h=document.createElement('div');h.className='hearts';h.innerHTML=Array.from({length:22},(_,i)=>`<i style="left:${Math.random()*96}%;animation-delay:${(Math.random()*.8).toFixed(2)}s">${['☕','💛','✨','L'][i%4]}</i>`).join('');document.body.appendChild(h);setTimeout(()=>h.remove(),3400);
+toast(on?'Hi L. Coffee Wrapped colours are back.':'Back to the Finjan look')}}
+try{if(localStorage.getItem('fj_theme')==='classic')setClassic(true)}catch(e){}
+{let n=0,t=0;document.querySelector('.brand').addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;if(n<5)return;n=0;
+const w=document.createElement('div');w.className='egg';w.innerHTML='<div><b style="font-size:20px">Secret code</b><input inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Secret code"><button class="btn lime" style="width:100%">Open</button></div>';
+document.body.appendChild(w);const inp=w.querySelector('input');setTimeout(()=>inp.focus(),50);
+const go=()=>{const ok=inp.value.trim()==='2205';w.remove();if(ok)setClassic(!document.body.classList.contains('classic'),true);else toast('Nope ☕')};
+w.querySelector('button').onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});w.addEventListener('click',e=>{if(e.target===w)w.remove()})})}
+{const sr=document.querySelector('#bq');if(sr)sr.addEventListener('input',e=>{if(e.target.value.trim().toUpperCase()==='L2205'){e.target.value='';e.target.dispatchEvent(new Event('input'));setClassic(!document.body.classList.contains('classic'),true)}})}
 async function boot(){tpWalk(document.body);applyOwner();fromHash();await load();refresh();fromHash();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 boot();
@@ -963,6 +976,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 dialog.ed{background:#faf8f4!important;color:var(--ink)!important}
 dialog.ed::backdrop{background:rgba(20,18,16,.45)!important}
 .qi{background:#fff!important;border:1px solid var(--line)}
+#sCaf{background:#ffe6d4!important}.nt i{color:#151412!important}.fc .tp{color:#151412!important}
 .wleg{max-width:560px;margin:40px auto 0;padding:0 16px}
 .wleg h2{font-size:clamp(32px,8vw,42px)}
 .wleg .lg{display:grid;grid-template-columns:96px 1fr;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;color:#4f4a43}
@@ -970,6 +984,145 @@ dialog.ed::backdrop{background:rgba(20,18,16,.45)!important}
 .wleg .ex{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .wleg .ex .sw{width:96px;height:68px;border-radius:14px;overflow:hidden;flex:none}
 .wleg .ex b{display:block;font:700 15px Inter;letter-spacing:-.02em}.wleg .ex small{color:var(--mute);font-size:12px}
+</style>
+
+<style id="theme-classic">
+body.classic{--bg:#14112b;--ink:#f6f1e7;--lime:#d9f45a;--acc:#d9f45a;--mute:rgba(246,241,231,.72);--card:rgba(10,6,30,.38);--line:rgba(255,255,255,.1);background:#14112b!important;color:#f6f1e7!important;font-family:Manrope,system-ui,sans-serif!important}
+body.classic h1,body.classic h2,body.classic h3,body.classic h4,body.classic .big,body.classic .brand,body.classic .nm .o2,body.classic .tile b,body.classic .stat b,body.classic .persona{font-family:Fredoka,Manrope,sans-serif!important;letter-spacing:0!important}
+body.classic .mono,body.classic .k,body.classic .tp,body.classic .bi .st,body.classic .yr,body.classic .wleg .lg span:first-child,body.classic .nm small{font-family:"Space Mono",ui-monospace,monospace!important}
+body.classic .brand{color:#b9a7ff!important}body.classic .brand b{color:#d9f45a!important}
+body.classic .yr{background:#1e1940!important;border:0!important;color:#f6f1e7!important;border-radius:12px!important}
+body.classic .bars i{background:rgba(255,255,255,.2)!important}body.classic .bars i.on{background:#d9f45a!important}
+body.classic .slide{border:0!important;color:#fbf6ea!important}body.classic .slide h2{color:#fbf6ea!important}
+body.classic .s1{background:#7cc6c6!important;color:#0f2a2c!important}body.classic .s1 h2{color:#0f2a2c!important}
+body.classic .s2{background:#e0582f!important}body.classic .s3{background:#94427a!important}body.classic .s4{background:#4a2a8c!important}body.classic .s5{background:#1f7a5a!important}body.classic .s6{background:#223074!important}body.classic .s7{background:#c23a4e!important}body.classic .s8{background:#16123a!important}
+body.classic .slide .k,body.classic .slide .lede{color:rgba(251,246,234,.8)!important}body.classic .s1 .k,body.classic .s1 .lede{color:#1d4446!important}body.classic .lede b{color:#d9f45a!important}body.classic .s1 .lede b{color:#0f2a2c!important}
+body.classic .big{color:#d9f45a!important}body.classic .s1 .big{color:#e3ff5a!important;text-shadow:0 2px 0 #2a5557!important}
+body.classic .big+div{color:#fbf6ea!important;font-family:Fredoka!important}body.classic .s1 .big+div{color:#0f2a2c!important}
+body.classic .tile{background:rgba(10,6,30,.38)!important;color:#f6f1e7!important;border:0!important}body.classic .s1 .tile{background:#2a5557!important}
+body.classic .tile .mono{color:rgba(246,241,231,.7)!important}body.classic .s1 .tile .mono{color:#cde9e9!important}
+body.classic #sCaf{background:#2a5557!important}body.classic #sCaf span{color:#cde9e9!important}
+body.classic .row{background:rgba(10,6,30,.38)!important;border:0!important}body.classic .row .n{color:#d9f45a!important}body.classic .row .m{color:#f6f1e7!important}
+body.classic .nav button{background:#d9f45a!important;color:#16123a!important}body.classic .nav button[data-go="-1"]{background:rgba(0,0,0,.25)!important;color:#fff!important;border:0!important}
+body.classic .pbar span:nth-child(2){background:rgba(0,0,0,.25)!important}body.classic .pbar em{background:#d9f45a!important}
+body.classic .radar text{fill:#f6f1e7!important}body.classic .radar .p{fill:#d9f45a!important}
+body.classic .notes b,body.classic .notes .mono{color:#d9f45a!important}body.classic .persona{color:#fbf6ea!important}
+body.classic .cta{background:#d9f45a!important;color:#16123a!important}
+body.classic .dk>p,body.classic .pg>p,body.classic .wleg p{color:rgba(246,241,231,.72)!important}
+body.classic .dfl button,body.classic .seg button{background:#1e1940!important;border:0!important;color:#f6f1e7!important}
+body.classic .dfl button.on,body.classic .seg button.on{background:#d9f45a!important;color:#16123a!important}
+body.classic .dctl button{background:#1e1940!important;border:0!important;color:#f6f1e7!important}body.classic .dctl span{color:#f6f1e7!important}
+body.classic .nm{background:#1e1940!important}body.classic .nm .o2{color:#fbf6ea}body.classic .nm b{color:rgba(246,241,231,.8)!important}body.classic .nm small{color:#d9f45a!important}
+body.classic .bc{background:#211b4a!important;color:#f6f1e7!important;border:0!important}body.classic .bc small{color:#d9f45a!important}body.classic .bc dt{color:rgba(246,241,231,.6)!important}
+body.classic .wleg .lg{color:rgba(246,241,231,.8);border-color:rgba(255,255,255,.1)}body.classic .wleg .lg span:first-child{color:#d9f45a}body.classic .wleg .ex{border-color:rgba(255,255,255,.1)}
+body.classic .tabbar{left:0!important;right:0!important;bottom:0!important;border-radius:0!important;background:rgba(20,17,43,.94)!important;border-top:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important;padding:6px 8px calc(6px + env(safe-area-inset-bottom))!important}
+body.classic .tabbar button{color:rgba(246,241,231,.72)!important;font:700 13px Manrope!important;flex-direction:column!important;background:none!important}
+body.classic .tabbar button.on{color:#d9f45a!important;background:none!important}
+body.classic .btn{background:#2c2560!important;border:0!important;color:#f6f1e7!important;border-radius:14px!important;font-family:Manrope!important;font-weight:700!important}
+body.classic .btn.lime{background:#d9f45a!important;color:#16123a!important}body.classic .btn.ghost{background:transparent!important;border:1.5px solid rgba(255,255,255,.2)!important}
+body.classic .srch,body.classic .f input,body.classic .f select,body.classic .f textarea{background:#1e1940!important;color:#f6f1e7!important;border:0!important}
+body.classic .bi{background:#1e1940!important;border:0!important;border-radius:16px!important;padding:10px 12px!important;margin-bottom:8px}
+body.classic .bi .st{color:#d9f45a!important}body.classic .bi .m{color:rgba(246,241,231,.7)!important}
+body.classic .stat div{background:#1e1940!important;border:0!important}body.classic .stat b{color:#d9f45a!important}
+body.classic .card2,body.classic .qi{background:#1e1940!important;border:0!important}body.classic .f label{color:rgba(246,241,231,.72)!important}body.classic .f summary{color:#d9f45a!important}
+body.classic dialog.ed{background:#1b1640!important;color:#f6f1e7!important}
+body.classic .toast{background:#d9f45a!important;color:#16123a!important}
+body.classic .wheelw{color:#16123a}
+
+/* classic typography */
+body.classic h1,body.classic h2,body.classic h3,body.classic h4{letter-spacing:normal!important;font-weight:700!important}body.classic .mono,body.classic .k{letter-spacing:normal!important;text-transform:none!important;font-size:inherit!important}
+body.classic{font:16px/1.5 Manrope,system-ui,sans-serif!important}
+body.classic h1,body.classic h2,body.classic h3{font-family:Fredoka,system-ui,sans-serif!important;font-weight:700!important;line-height:1.02!important;letter-spacing:-.01em!important}
+body.classic .mono{font-family:"Space Mono",ui-monospace,monospace!important}
+body.classic button{font:inherit!important}
+body.classic .brand{font-family:Fredoka!important;font-weight:700!important;font-size:22px!important}
+body.classic .top a{font-size:14px!important}
+body.classic .slide .k{font-size:14px!important}
+body.classic .slide h2{font-size:clamp(38px,10vw,54px)!important}
+body.classic .big{font-family:Fredoka!important;font-weight:700!important;font-size:clamp(110px,32vw,170px)!important;line-height:.9!important}
+body.classic .tile .mono{font-size:14px!important}
+body.classic .tile b{font-family:"Space Mono"!important;font-size:clamp(26px,7vw,36px)!important;line-height:1.1!important}
+body.classic .row .n{font-family:"Space Mono"!important;font-weight:700!important;font-size:20px!important}
+body.classic .row h3{font-size:clamp(22px,6vw,28px)!important}
+body.classic .row .m{font-family:"Space Mono"!important;font-size:14px!important}
+body.classic .row small{font-size:13px!important}
+body.classic .lede{font-size:clamp(18px,4.6vw,22px)!important;line-height:1.35!important}
+body.classic .nav button{font-family:Fredoka!important;font-weight:600!important;font-size:20px!important}
+body.classic .s1 .big{text-shadow:0 2px 0 #2a5557!important}
+body.classic .pbar{font-family:Fredoka!important;font-size:21px!important}
+body.classic .pbar b{font-family:"Space Mono"!important;font-size:16px!important}
+body.classic .radar text{font:600 13px Manrope,sans-serif!important}
+body.classic .radar .p{font:700 12px "Space Mono",monospace!important}
+body.classic .notes div{font-family:Fredoka!important;font-size:21px!important}
+body.classic .notes b{font-family:"Space Mono"!important;font-size:17px!important}
+body.classic .persona{font-size:clamp(46px,13vw,72px)!important}
+body.classic .cta{font-family:Fredoka!important;font-weight:700!important;font-size:20px!important}
+body.classic .msg{font-size:14px!important}
+body.classic .dk h2{font-size:clamp(32px,8vw,44px)!important}
+body.classic .dfl button{font:600 14px Manrope,sans-serif!important}
+body.classic .f summary{font:700 14px 'Space Mono',monospace!important}
+body.classic .fc .tp{font:700 13px "Space Mono",monospace!important}
+body.classic .fc .og{font:700 clamp(36px,10vw,48px)/1 Fredoka,sans-serif!important}
+body.classic .fc .pr{font:600 15px Manrope,sans-serif!important}
+body.classic .nm small{font:700 12px "Space Mono",monospace!important}
+body.classic .nm b{font:700 24px/1.08 Fredoka,sans-serif!important}
+body.classic .nt i{font-size:12px!important;font-weight:700!important}
+body.classic .bc h4{font:700 24px/1.1 Fredoka,sans-serif!important}
+body.classic .bc small{font:700 12px "Space Mono",monospace!important}
+body.classic .bc dl{font-size:15px!important}
+body.classic .bc .mt{font-size:14px!important}
+body.classic .bc .mt button{font:700 14px Manrope!important}
+body.classic .dctl button{font:600 18px Fredoka,sans-serif!important}
+body.classic .dctl span{font:700 15px "Space Mono",monospace!important}
+body.classic .hint{font-size:13px!important}
+body.classic .wheelw h2{font-size:clamp(32px,8vw,44px)!important}
+body.classic #wheel text.l1{font:700 9.5px Manrope,sans-serif!important}
+body.classic #wheel text.l1.s{font-size:8px!important}
+body.classic #wheel text.l2{font:700 9px Manrope,sans-serif!important}
+body.classic #wheel text.l3{font:600 8.5px Manrope,sans-serif!important}
+body.classic #wheel text.l3.on{font-weight:800!important}
+body.classic .wl h3{font-size:24px!important}
+body.classic .wl .who button{font:600 13px Manrope!important}
+body.classic .tabbar button{font:700 13px Manrope,sans-serif!important}
+body.classic .yr{font:700 16px "Space Mono",monospace!important}
+body.classic .pg h2{font-size:clamp(30px,8vw,40px)!important}
+body.classic .btn{font-weight:700!important}
+body.classic .btn.sm{font-size:14px!important}
+body.classic .seg button{font:600 14px Manrope!important}
+body.classic .srch{font:16px Manrope!important}
+body.classic .bi .th{font:700 18px Fredoka!important}
+body.classic .bi h4{font:700 16px/1.2 Fredoka,sans-serif!important}
+body.classic .bi .m{font-size:13px!important}
+body.classic .bi .st{font:700 11px "Space Mono",monospace!important}
+body.classic .stat b{font:700 24px "Space Mono",monospace!important}
+body.classic .stat span{font-size:12px!important}
+body.classic .f label{font-size:13px!important}
+body.classic .f input,body.classic .f select,body.classic .f textarea{font:16px Manrope!important}
+body.classic .card2 h3{font-size:20px!important}
+body.classic .note{font-size:13px!important}
+body.classic .toast{font-weight:700!important}
+body.classic dialog.ed h3{font-size:24px!important}
+body.classic .qi{font-size:14px!important}
+body.classic .ro{font-size:13px!important}
+/* end classic typography */
+body.classic h1,body.classic h2,body.classic h3{letter-spacing:-.01em!important}
+body.classic .slide,body.classic .slide h2{color:#f6f1e7!important}
+body.classic .slide .k,body.classic .slide .lede{color:rgba(246,241,231,.72)!important}
+body.classic .slide .lede b,body.classic .lede b{color:#f6f1e7!important}
+body.classic .row,body.classic .row .m{color:#f6f1e7!important}
+body.classic .nav button,body.classic .nav button[data-go="-1"]{background:rgba(10,6,30,.38)!important;color:#f6f1e7!important;border:0!important}
+body.classic .s1 h2{color:#fbf6ea!important}body.classic .s1 .k,body.classic .s1 .lede{color:#1d4b4d!important}body.classic .s1 .lede b{color:#f6f1e7!important}
+body.classic .s1 .big+div{color:#fbf6ea!important;font-weight:400!important;font-size:30px!important;letter-spacing:normal!important}
+body.classic .s1 .tile .mono,body.classic .s7 .tile .mono{color:#d9f45a!important}body.classic .tile b{font-weight:700!important}
+body.classic .s1 .nav button{background:#2a5557!important;color:#fff!important}
+body.classic .s8 h2,body.classic .s8 .persona{color:#d9f45a!important;letter-spacing:-.01em!important}
+body.classic .bean{display:block!important}
+
+.egg{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(10,8,20,.55);backdrop-filter:blur(6px)}
+.egg div{background:#fff;color:#151412;border-radius:24px;padding:22px;width:min(300px,86vw);text-align:center;font-family:Inter,sans-serif}
+.egg input{width:100%;font:700 28px "JetBrains Mono",monospace;text-align:center;letter-spacing:.3em;border:1.5px solid #ddd;border-radius:14px;padding:10px;margin:12px 0}
+.hearts{position:fixed;inset:0;pointer-events:none;z-index:210;overflow:hidden}.hearts i{position:absolute;bottom:-40px;font-style:normal;font-size:28px;animation:up 2.4s ease-in forwards}
+@keyframes up{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
 </style>
 </body>
 </html>
