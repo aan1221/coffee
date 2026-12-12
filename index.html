@@ -295,7 +295,7 @@ dialog.ed h3{font-size:24px;margin-bottom:10px}
 </style>
 
 <section class="tab pg" id="tab-b" hidden aria-label="Bags">
-<h2>Bags</h2>
+<h2>Bean there, bagged that</h2>
 <p>Every bag you've bought. Tap <b>Finished</b> when one runs out and it counts toward that year's Wrapped.</p>
 <div class="row2 owner">
 <label class="btn lime" for="snap" style="display:inline-flex;align-items:center">Scan bag photos</label>
@@ -812,7 +812,21 @@ $('#tab-w').hidden=t!=='w';['b','c','s'].forEach(k=>$('#tab-'+k).hidden=k!==t);i
 document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const h=TABS[b.dataset.t];history.replaceState(null,'',h?'#'+h:location.pathname);showTab(b.dataset.t)});
 const fromHash=()=>{const h=location.hash.slice(1);showTab(Object.keys(TABS).find(k=>TABS[k]===h&&h)||'w')};
 window.addEventListener('hashchange',fromHash);
-async function boot(){applyOwner();fromHash();await load();refresh();fromHash();
+
+/* visitors see the owner's name instead of "you" */
+const WHO='AAA';
+const PRES={chase:1,raid:1,taste:1,ride:1,know:1,like:1,brew:1,love:1,drink:1};
+function tp(t){if(!/\b[Yy]ou/.test(t))return t;
+return t.replace(/what you like/g,'what they like')
+.replace(/\byou've\b/g,WHO+' has').replace(/\byou're\b/gi,WHO+' is')
+.replace(/\b[Yy]our\b/g,WHO+"'s")
+.replace(/\b(scare|fuels|for|with|to) you\b/g,'$1 '+WHO)
+.replace(/\b[Yy]ou (\w+)/g,(m,v)=>WHO+' '+(PRES[v]?(v.endsWith('h')?v+'es':v+'s'):v))
+.replace(/\b[Yy]ou\b/g,WHO)}
+function tpWalk(root){if(isOwner()||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('#tab-s,#ed,#cv form,.owner,script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+const ns=[];while(w.nextNode())ns.push(w.currentNode);for(const n of ns){const v=tp(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
+new MutationObserver(ms=>{if(isOwner())return;for(const m of ms){if(m.type==='characterData'){const v=tp(m.target.nodeValue);if(v!==m.target.nodeValue)m.target.nodeValue=v}else m.addedNodes.forEach(n=>n.nodeType===3?(n.nodeValue=tp(n.nodeValue)):tpWalk(n))}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+async function boot(){tpWalk(document.body);applyOwner();fromHash();await load();refresh();fromHash();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 boot();
 
