@@ -69,7 +69,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <svg class="bean" viewBox="0 0 100 140" aria-hidden="true"><ellipse cx="50" cy="70" rx="44" ry="64" fill="#0f2a2c"/><path d="M50 10c-18 30 18 70 0 120" stroke="#7cc6c6" stroke-width="7" fill="none"/></svg>
 <div class="k mono">01 / 08 · 2026</div>
 <h2>You brewed a lot.</h2>
-<div><div class="big" id="sBags"></div><div style="font-family:Inter;font-size:30px;color:#fbf6ea">bags finished</div></div>
+<div><div class="big" id="sBags"></div><div style="font-family:Inter;font-size:30px;color:#fbf6ea">bags of coffee</div></div>
 <div class="grid">
 <div class="tile"><span class="mono">Total weight</span><b id="sKg"></b></div>
 <div class="tile"><span class="mono">Est. cups</span><b id="sCups"></b></div>
@@ -476,12 +476,12 @@ compute();
 $('#sBags').textContent=bagCount(S.n);$('#sKg').textContent=kg(S.g);$('#sCups').textContent='~'+S.cups;$('#sRoast').textContent=S.roasters.length;$('#sOrig').textContent=S.origins.length;
 const o1=S.origins[0];
 {const cy=String(new Date().getFullYear()),op=YEAR===cy?DB.bags.filter(b=>b.status!=='finished'):[];const og=op.reduce((a,b)=>a+Math.max(0,(+b.g||0)-usedSum(b)),0);const pj=$('#sProj');pj.hidden=!op.length;
-if(op.length)pj.innerHTML=`<span class="mono">On track for</span><b>${kg(S.g+og)}</b><span style="display:block;font-size:14px;color:var(--mute);margin-top:4px">${op.length} bag${op.length>1?'s':''} still open (${kg(og)}). Finish ${op.length>1?'them':'it'} and that's your ${cy}.</span>`}
+if(op.length)pj.innerHTML=`<span class="mono">On track for</span><b>${kg(S.g+og)}</b><span style="display:block;font-size:14px;color:var(--mute);margin-top:4px">${isOwner()?`Counting the ${op.length} open bag${op.length>1?'s':''} (${kg(og)}) you're still drinking.`:`Counting ${op.length} open bag${op.length>1?'s':''} (${kg(og)}) still being finished.`}</span>`}
 {const on=!(DB.settings&&DB.settings.caf===false),cy=new Date(),cur=YEAR===String(cy.getFullYear());
 const days=cur?Math.max(7,(cy-new Date(cy.getFullYear(),0,1))/864e5):(+YEAR%4?365:366),cups=(DB.cafes||[]).filter(c=>String(c.date||'').startsWith(YEAR)).length;
 const mg=S.g*10+cups*150,wk=mg/days*7,el=$('#sCaf');el.hidden=!on||!mg;
 if(on&&mg)el.innerHTML=`<span class="mono">Caffeine, estimated</span><b>~${Math.round(wk/50)*50} mg</b><span style="display:block;font-size:14px;color:#5c574f;margin-top:4px">a week, about ${Math.round(mg/days)} mg a day${cur?' so far this year':''}. Based on ${kg(S.g)} of beans${cups?' and '+cups+' café cup'+(cups>1?'s':''):''}.</span>`}
-$('#sLine').innerHTML=o1?(isOwner()?`You finished <b>${bagCount(S.n)} bags</b>. <b>${esc(o1.k)}</b> was your favourite origin, with ${o1.c} bags.`:`<b>${bagCount(S.n)} bags</b> finished. <b>${esc(o1.k)}</b> was the favourite origin, with ${o1.c} bags.`):'';
+$('#sLine').innerHTML=o1?(isOwner()?`You got through <b>${bagCount(S.n)} bags</b>. <b>${esc(o1.k)}</b> was your favourite origin, with ${o1.c} bags.`:`<b>${bagCount(S.n)} bags</b> this year. <b>${esc(o1.k)}</b> was the favourite origin, with ${o1.c} bags.`):'';
 rows('#rRoast',S.roasters);rows('#rOrig',S.origins);rows('#rVar',S.vars);
 const r1=S.roasters[0];$('#lRoast').innerHTML=r1?(isOwner()?`<b>${esc(r1.k)}</b> was your go-to, out of <b>${S.roasters.length} roasters</b> you tried.`:`<b>${esc(r1.k)}</b> was the go-to, out of <b>${S.roasters.length} roasters</b>.`):'';
 $('#lOrig').innerHTML=`Coffee from <b>${S.origins.length} countries</b>${S.ksa?`, including <b>${S.ksa}</b> grown right here in Saudi`:''}.`;
@@ -876,8 +876,13 @@ window.addEventListener('hashchange',fromHash);
 /* visitors see the owner's name instead of "you" */
 const WHO='AAA';
 const PRES={chase:1,raid:1,taste:1,ride:1,know:1,like:1,brew:1,love:1,drink:1};
-function tp(t){if(!/\b[Yy]ou/.test(t))return t;
-return t.replace(/what you like/g,'what they like')
+let PROT=null,PROTn=-1;
+function protList(){const n=(DB.bags||[]).length+(DB.cafes||[]).length;if(PROT&&PROTn===n)return PROT;PROTn=n;const S2=new Set;
+(DB.bags||[]).forEach(b=>[b.r,b.n,b.o,b.v,...(b.t||[])].forEach(x=>x&&/\b[Yy]ou/.test(x)&&S2.add(String(x))));(DB.cafes||[]).forEach(c=>[c.cafe,c.drink,c.r,c.n,c.origin].forEach(x=>x&&/\b[Yy]ou/.test(x)&&S2.add(String(x))));
+PROT=[...S2].sort((a,b)=>b.length-a.length);return PROT}
+function tp(t){if(!/\b[Yy]ou/.test(t))return t;const keep=[];protList().forEach(w=>{if(t.includes(w)){t=t.split(w).join('\u0001'+keep.length+'\u0001');keep.push(w)}});
+return tpx(t).replace(/\u0001(\d+)\u0001/g,(m,i)=>keep[+i])}
+function tpx(t){return t.replace(/what you like/g,'what they like')
 .replace(/\byou've\b/g,WHO+' has').replace(/\byou're\b/gi,WHO+' is')
 .replace(/\b[Yy]our\b/g,WHO+"'s")
 .replace(/\b(scare|fuels|for|with|to) you\b/g,'$1 '+WHO)
