@@ -114,7 +114,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </style>
 <section class="slide s5" aria-label="Slide 5 of 8">
 <div class="k mono">05 / 08 · 2026</div>
-<h2>How you like it processed</h2>
+<h2>How it was processed</h2>
 <div class="rows" id="rProc" style="gap:16px;margin-top:8px"></div>
 <p class="lede" id="lProc"></p>
 <div class="nav"><button data-go="-1">‹ Prev</button><button data-go="1">Next ›</button></div>
@@ -247,7 +247,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </style>
 <section class="wheelw" id="wheelw" aria-label="Your flavour wheel">
 <h2>Your flavour wheel</h2>
-<p>The classic three-ring coffee tasting wheel, lit up with your year. Flavours your coffees had are marked with a dot and how many times you tasted them. Tap any slice to see which coffees had it, then tap a coffee to jump to its card.</p>
+<p>The classic three-ring coffee tasting wheel, lit up with your year. A dot marks each flavour from this year, with how many times it came up. Tap a slice to see the coffees behind it, then tap a coffee to open its card.</p>
 <svg id="wheel" viewBox="-305 -305 610 610" role="img" aria-label="Flavour wheel of your tasting notes"></svg>
 <div class="wl" id="wl"><h3>Tap a slice</h3><p>Dotted names are the flavours you tasted this year.</p></div>
 </section>
@@ -322,7 +322,7 @@ dialog.ed h3{font-size:24px;margin-bottom:10px}
 
 <section class="tab pg" id="tab-c" hidden aria-label="Cafés">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Bean there, drank that</h2><select class="yr" id="cyr" aria-label="Year" style="flex:none;min-width:100px"></select></div>
-<p>Every cup you drank out.</p>
+<p>Every coffee had at a café.</p>
 <div class="stat" id="cstat"></div>
 <div class="card2 owner">
 <h3>Log a cup</h3>
@@ -430,16 +430,16 @@ const tally=(arr,key)=>{const m=new Map;for(const b of arr)for(const k of[].conc
 const kg=g=>(g/1000).toFixed(2)+' kg';
 const varsOf=b=>(b.v||'').split(/,| & /).map(s=>s.trim().replace(/^Geisha$/i,'Gesha')).filter(Boolean);
 const PERS={
-'Berries':['Berry Jam Bandit','You chase jammy, purple cups and never apologise for it.'],
-'Cherry & red fruit':['Cherry Bomb Pilot','Red fruit is your love language. Every cup is a little explosion.'],
-'Stone fruit':['Orchard Raider','Peaches, apricots, plums. You raid the orchard one bag at a time.'],
-'Tropical':['Tropical Storm Chaser','Mango, papaya, banana. Your grinder smells like a beach bar.'],
-'Floral':['Jasmine Whisperer','You taste the flowers other people miss.'],
-'Citrus & bright':['Zest Racer','Acidity does not scare you. It fuels you.'],
-'Sweet & caramel':['Caramel Cloud Surfer','You ride sweet, syrupy cups all the way home.'],
-'Chocolate & nuts':['Cocoa Comfort Seeker','Rich, round and cosy. You know what you like.'],
-'Grape & wine':['Fig & Wine Wanderer','Raisins, grapes, figs. Your cups drink like dessert wine.'],
-'Tea & spice':['Spice Route Nomad','Black tea and cinnamon. You brew like a caravan trader.']};
+'Berries':['Berry Jam Bandit','Jammy, purple cups, zero apologies.'],
+'Cherry & red fruit':['Cherry Bomb Pilot','Red fruit all year. Every cup a little explosion.'],
+'Stone fruit':['Orchard Raider','Peaches, apricots, plums. An orchard raided one bag at a time.'],
+'Tropical':['Tropical Storm Chaser','Mango, papaya, banana. A grinder that smells like a beach bar.'],
+'Floral':['Jasmine Whisperer','Tasting the flowers other people miss.'],
+'Citrus & bright':['Zest Racer','Bright acidity is not scary here. It is fuel.'],
+'Sweet & caramel':['Caramel Cloud Surfer','Sweet, syrupy cups all the way home.'],
+'Chocolate & nuts':['Cocoa Comfort Seeker','Rich, round and cosy. A comfort-first palate.'],
+'Grape & wine':['Fig & Wine Wanderer','Raisins, grapes, figs. Cups that drink like dessert wine.'],
+'Tea & spice':['Spice Route Nomad','Black tea and cinnamon. Brewed like a caravan trader.']};
 
 let S={};
 function compute(){
@@ -481,17 +481,17 @@ if(op.length)pj.innerHTML=`<span class="mono">On track for</span><b>${kg(S.g+og)
 const days=cur?Math.max(7,(cy-new Date(cy.getFullYear(),0,1))/864e5):(+YEAR%4?365:366),cups=(DB.cafes||[]).filter(c=>String(c.date||'').startsWith(YEAR)).length;
 const mg=S.g*10+cups*150,wk=mg/days*7,el=$('#sCaf');el.hidden=!on||!mg;
 if(on&&mg)el.innerHTML=`<span class="mono">Caffeine, estimated</span><b>~${Math.round(wk/50)*50} mg</b><span style="display:block;font-size:14px;color:#5c574f;margin-top:4px">a week, about ${Math.round(mg/days)} mg a day${cur?' so far this year':''}. Based on ${kg(S.g)} of beans${cups?' and '+cups+' café cup'+(cups>1?'s':''):''}.</span>`}
-$('#sLine').innerHTML=o1?`You crushed <b>${bagCount(S.n)} bags</b> of coffee, with <b>${esc(o1.k)}</b> claiming your heart ${o1.c} times.`:'';
+$('#sLine').innerHTML=o1?(isOwner()?`You finished <b>${bagCount(S.n)} bags</b>. <b>${esc(o1.k)}</b> was your favourite origin, with ${o1.c} bags.`:`<b>${bagCount(S.n)} bags</b> finished. <b>${esc(o1.k)}</b> was the favourite origin, with ${o1.c} bags.`):'';
 rows('#rRoast',S.roasters);rows('#rOrig',S.origins);rows('#rVar',S.vars);
-const r1=S.roasters[0];$('#lRoast').innerHTML=r1?`<b>${esc(r1.k)}</b> was your go-to, but you spread the love across <b>${S.roasters.length} roasters</b>.`:'';
+const r1=S.roasters[0];$('#lRoast').innerHTML=r1?(isOwner()?`<b>${esc(r1.k)}</b> was your go-to, out of <b>${S.roasters.length} roasters</b> you tried.`:`<b>${esc(r1.k)}</b> was the go-to, out of <b>${S.roasters.length} roasters</b>.`):'';
 $('#lOrig').innerHTML=`Coffee from <b>${S.origins.length} countries</b>${S.ksa?`, including <b>${S.ksa}</b> grown right here in Saudi`:''}.`;
 $('#lVar').innerHTML=S.gesha?`<b>${S.gesha} Gesha${S.gesha>1?'s':''}</b> this year. Fancy.`:'';
 const pm=Math.max(...S.procs.map(p=>p.c),1);
 $('#rProc').innerHTML=S.procs.map(p=>`<div class="pbar"><span>${esc(p.k)}</span><span><em style="width:${100*p.c/pm}%"></em></span><b>${p.c}×</b></div>`).join('');
-$('#lProc').innerHTML=`<b>${Math.round(100*S.anaer/Math.max(S.n,1))}%</b> of your bags were anaerobic, infused or experimental. You like it funky.`;
+$('#lProc').innerHTML=`<b>${Math.round(100*S.anaer/Math.max(S.n,1))}%</b> of the bags were anaerobic, infused or experimental. Bold, funky choices.`;
 const visited=S.fams.length;
 $('#fTier').textContent=visited>=8?'The Explorer':visited>=5?'The Wanderer':'The Loyalist';
-$('#fLine').textContent=`You visited ${visited} of ${FAM.length} flavour families.`;
+$('#fLine').textContent=visited>=FAM.length?`Tasted all ${FAM.length} flavour families.`:`Tasted ${visited} of ${FAM.length} flavour families.`;
 radar();
 $('#fNotes').innerHTML=S.notes.slice(0,4).map(x=>`<div><span>${esc(x.k)}</span><b>${x.c}×</b></div>`).join('');
 const H=[['Award winners',S.coe,'Cup of Excellence'],['Saudi grown',S.ksa,'Jazan and local lots'],['Café cups',(DB.cafes||[]).filter(c=>String(c.date).startsWith(YEAR)).length,'Logged in the Cafés tab'],['Gesha',S.gesha,'The fancy stuff']];
@@ -512,24 +512,24 @@ for(let i=0;i<q.lines;i++){const y0=Y+h*(i+1)/(q.lines+1);x.beginPath();for(let 
 function drawCard(){if(!S.pers)return;
 const x=cv.getContext('2d'),INK='#151412',MU='#8c867b',BG='#faf8f4',ACC='#e2651b',MONO='"JetBrains Mono",ui-monospace,monospace';
 x.fillStyle=BG;x.fillRect(0,0,1080,1920);
-x.fillStyle=INK;x.font='800 52px Inter';x.fillText('finjan',80,140);const fw=x.measureText('finjan ').width;x.fillStyle=ACC;x.fillText('فنجان',80+fw,140);
+x.fillStyle=INK;x.font="64px 'Afternoon Coffee', Inter";x.fillText('finjan',80,132);const fw=x.measureText('finjan ').width;x.fillStyle=ACC;x.font='800 38px Inter';x.fillText('فنجان',80+fw,130);
 x.fillStyle=INK;x.font='500 30px '+MONO;x.textAlign='right';x.fillText(YEAR+' WRAPPED',1000,138);x.textAlign='left';
-x.fillStyle=INK;x.font='800 300px Inter';x.fillText(bagCount(S.n),62,440);
+x.fillStyle=INK;x.font="330px 'Afternoon Coffee', Inter";x.fillText(bagCount(S.n),66,470);
 x.font='700 64px Inter';x.fillText('bags of coffee.',80,530);x.fillStyle=MU;x.fillText(kg(S.g)+' of beans.',80,605);
 /* year in waves: every coffee's own wave, layered */
 rr(x,80,660,920,420,44,'#fff');x.save();x.beginPath();x.roundRect?x.roundRect(80,660,920,420,44):x.rect(80,660,920,420);x.clip();
 {const n=Math.max(1,bags.length);bags.forEach((b,k)=>{const c=wcol(b),q=wparams(b),y0=660+30+(k+.5)*(360/n),A=q.amp*1.6;x.strokeStyle=c.fg;x.globalAlpha=.85;x.lineWidth=Math.max(2,Math.min(6,360/n*.55))*(.7+q.sw/3);x.lineCap='round';x.beginPath();
 for(let t=0;t<=920;t+=4){const y=y0+A*(Math.sin(t/920*q.fr*1.6*6.283+k)+q.chop*.5*Math.sin(t/920*q.fr*5*6.283+k))*Math.sin(t/920*Math.PI);t?x.lineTo(80+t,y):x.moveTo(80+t,y)}x.stroke()});x.globalAlpha=1}x.restore();
 x.fillStyle=MU;x.font='500 24px '+MONO;x.fillText('EVERY LINE IS A COFFEE I DRANK',80,1120);
-x.fillStyle=ACC;x.font='500 28px '+MONO;x.fillText('MY COFFEE PERSONALITY',80,1200);
-x.fillStyle=INK;x.font='800 76px Inter';const yy=wrapText(x,S.pers[0],80,1280,920,80);
+x.fillStyle=ACC;x.font='500 28px '+MONO;x.fillText('MY COFFEE PERSONALITY',80,1172);
+x.fillStyle=INK;x.font="96px 'Afternoon Coffee', Inter";const yy=wrapText(x,S.pers[0],80,1270,920,86);
 const T=[['CUPS','~'+S.cups,'#fff3c4'],['ROASTERS',S.roasters.length,'#ece4ff'],['ORIGINS',S.origins.length,'#dff2e6']];
-let Y=Math.max(yy+30,1340);T.forEach((t,i)=>{const X=80+i*313;rr(x,X,Y,294,170,32,t[2]);x.fillStyle='#5c574f';x.font='500 24px '+MONO;x.fillText(t[0],X+30,Y+52);x.fillStyle=INK;x.font='800 68px Inter';x.fillText(String(t[1]),X+30,Y+136)});
+let Y=Math.max(yy+30,1340);T.forEach((t,i)=>{const X=80+i*313;rr(x,X,Y,294,170,32,t[2]);x.fillStyle='#5c574f';x.font='500 24px '+MONO;x.fillText(t[0],X+30,Y+52);x.fillStyle=INK;x.font="84px 'Afternoon Coffee', Inter";x.fillText(String(t[1]),X+30,Y+140)});
 Y+=200;
 const R=[['#1 ROASTER',S.roasters[0]?.k],['#1 ORIGIN',S.origins[0]?.k],['#1 NOTE',S.notes[0]?.k]];
 R.forEach((t,i)=>{const YY=Y+i*96;x.fillStyle='#ebe7df';x.fillRect(80,YY,920,2);x.fillStyle=MU;x.font='500 24px '+MONO;x.fillText(t[0],80,YY+60);x.fillStyle=INK;x.font='700 46px Inter';x.textAlign='right';x.fillText(String(t[1]||'-'),1000,YY+64);x.textAlign='left'});
 }
-document.fonts&&document.fonts.ready.then(drawCard);
+if(document.fonts){document.fonts.ready.then(drawCard);document.fonts.addEventListener('loadingdone',()=>drawCard());addEventListener('load',()=>document.fonts.load("40px 'Afternoon Coffee'").then(()=>drawCard()).catch(()=>{}))}
 
 /* deck nav */
 const deck=$('#deck'),slides=[...deck.querySelectorAll('.slide')],bars=$('#bars');
@@ -1000,6 +1000,17 @@ dialog.ed::backdrop{background:rgba(20,18,16,.45)!important}
 .wleg .ex b{display:block;font:700 15px Inter;letter-spacing:-.02em}.wleg .ex small{color:var(--mute);font-size:12px}
 </style>
 
+<style id="theme-font">
+@font-face{font-family:'Afternoon Coffee';src:url(AfternoonCoffee.ttf) format('truetype');font-display:swap}
+body:not(.classic) h2,body:not(.classic) .big,body:not(.classic) .big+div,body:not(.classic) .tile b,body:not(.classic) .stat b,body:not(.classic) .nm .o2,body:not(.classic) .brand{font-family:'Afternoon Coffee',Inter,sans-serif!important;font-weight:400!important;letter-spacing:.005em!important}
+body:not(.classic) .slide h2{font-size:clamp(46px,13vw,64px)!important;line-height:.95!important}
+body:not(.classic) .pg h2,body:not(.classic) .dk h2,body:not(.classic) .wheelw h2,body:not(.classic) .wleg h2{font-size:clamp(44px,12vw,56px)!important;line-height:.95!important}
+body:not(.classic) .big{font-size:clamp(150px,44vw,220px)!important;line-height:.8!important}
+body:not(.classic) .big+div{font-size:36px!important}
+body:not(.classic) .tile b,body:not(.classic) .stat b{font-size:40px!important;line-height:1!important}
+body:not(.classic) .nm .o2{font-size:44px!important;line-height:.9!important}
+body:not(.classic) .brand{font-size:28px!important}body:not(.classic) .brand b{font-family:Inter,sans-serif!important;font-weight:800!important;font-size:20px}
+</style>
 <style id="theme-classic">
 body.classic{--bg:#14112b;--ink:#f6f1e7;--lime:#d9f45a;--acc:#d9f45a;--mute:rgba(246,241,231,.72);--card:rgba(10,6,30,.38);--line:rgba(255,255,255,.1);background:#14112b!important;color:#f6f1e7!important;font-family:Manrope,system-ui,sans-serif!important}
 body.classic h1,body.classic h2,body.classic h3,body.classic h4,body.classic .big,body.classic .brand,body.classic .nm .o2,body.classic .tile b,body.classic .stat b,body.classic .persona{font-family:Fredoka,Manrope,sans-serif!important;letter-spacing:0!important}
