@@ -78,6 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 <p class="lede" id="sLine"></p>
 <div class="tile" id="sProj" hidden style="margin-top:4px"></div>
+<div class="tile" id="sCaf" hidden style="margin-top:8px;background:#ffe6d4!important"></div>
 <div class="nav"><span></span><button data-go="1">Next ›</button></div>
 </section>
 
@@ -363,7 +364,13 @@ dialog.ed h3{font-size:24px;margin-bottom:10px}
 </div>
 <div class="card2">
 <h3>Backup</h3>
-<div class="row2"><button class="btn" id="exp">Download backup</button><label class="btn ghost" for="imp" style="display:inline-flex;align-items:center">Restore backup</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
+<p class="note" id="bkN" style="margin:0 0 10px">Once a month, the app saves a copy of your data to the backups folder in your repo.</p>
+<div class="row2"><button class="btn lime" id="bkNow">Back up now</button><button class="btn" id="exp">Download backup</button><label class="btn ghost" for="imp" style="display:inline-flex;align-items:center">Restore backup</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
+</div>
+<div class="card2">
+<h3>Caffeine</h3>
+<label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="cafOn" style="width:22px;height:22px;accent-color:#151412"> Show caffeine estimate in Wrapped</label>
+<p class="note" style="margin-top:8px">Rough estimate: about 10 mg per gram of beans you used, plus about 150 mg per café cup. Arabica beans are roughly 1.2% caffeine and most of it ends up in the cup.</p>
 </div>
 </section>
 
@@ -389,6 +396,9 @@ dialog.ed h3{font-size:24px;margin-bottom:10px}
 <label>Cup of Excellence<select name="c"><option value="0">No</option><option value="1">Yes</option></select></label>
 <label>Status<select name="st"><option value="open">Open, still drinking</option><option value="finished">Finished</option></select></label>
 <label>Finished on<input name="fin" placeholder="2026-12-12 or just 2025"></label>
+<div class="w" id="wgh" style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px">
+<label>Beans left now (g), to split this bag across years<input name="left" type="number" min="0" max="5000" inputmode="numeric" placeholder="Weigh it, minus ~20 g for the bag"></label>
+<p class="note" id="wghN" style="margin-top:6px"></p></div>
 </div>
 <div class="dact"><button type="button" class="btn ghost" id="edDel">Delete</button><span class="row2"><button type="button" class="btn ghost" id="edX">Cancel</button><button class="btn lime" id="edOk">Save</button></span></div>
 </form></dialog>
@@ -438,7 +448,7 @@ const notes=tally(bags,b=>b.t.map(n=>n.trim().replace(/^Mixed berries$/i,'Berrie
 const fams=tally(bags,b=>[...new Set(b.t.map(fam).filter(Boolean))]);
 const totF=fams.reduce((s,f)=>s+f.c,0)||1;
 const origins=tally(bags,b=>b.o&&b.o!=='Blend'?b.o:null);
-S={n:bags.length,g,cups:Math.round(g/15),roasters:tally(bags,b=>b.r),origins,vars:tally(bags,varsOf),procs:tally(bags,b=>procGroup(b.p)),notes,fams,totF,
+S={n:bags.reduce((a,b)=>a+(b.fr??1),0),g,cups:Math.round(g/15),roasters:tally(bags,b=>b.r),origins,vars:tally(bags,varsOf),procs:tally(bags,b=>procGroup(b.p)),notes,fams,totF,
 anaer:bags.filter(b=>/anaer|infus|xo/i.test(b.p||'')).length,coe:bags.filter(b=>+b.c).length,ksa:bags.filter(b=>b.o==='Saudi Arabia').length,
 gesha:bags.filter(b=>varsOf(b).includes('Gesha')).length,yemen:bags.filter(b=>b.o==='Yemen').length};
 S.top=fams[0]?fams[0].k:'Sweet & caramel';S.pers=PERS[S.top];
@@ -463,11 +473,15 @@ const rest=S.fams.slice(6);$('#fOther').textContent=rest.length?`+ ${rest.length
 
 function render(){
 compute();
-$('#sBags').textContent=S.n;$('#sKg').textContent=kg(S.g);$('#sCups').textContent='~'+S.cups;$('#sRoast').textContent=S.roasters.length;$('#sOrig').textContent=S.origins.length;
+$('#sBags').textContent=bagCount(S.n);$('#sKg').textContent=kg(S.g);$('#sCups').textContent='~'+S.cups;$('#sRoast').textContent=S.roasters.length;$('#sOrig').textContent=S.origins.length;
 const o1=S.origins[0];
-{const cy=String(new Date().getFullYear()),op=YEAR===cy?DB.bags.filter(b=>b.status!=='finished'):[];const og=op.reduce((a,b)=>a+(+b.g||0),0);const pj=$('#sProj');pj.hidden=!op.length;
+{const cy=String(new Date().getFullYear()),op=YEAR===cy?DB.bags.filter(b=>b.status!=='finished'):[];const og=op.reduce((a,b)=>a+Math.max(0,(+b.g||0)-usedSum(b)),0);const pj=$('#sProj');pj.hidden=!op.length;
 if(op.length)pj.innerHTML=`<span class="mono">On track for</span><b>${kg(S.g+og)}</b><span style="display:block;font-size:14px;color:var(--mute);margin-top:4px">${op.length} bag${op.length>1?'s':''} still open (${kg(og)}). Finish ${op.length>1?'them':'it'} and that's your ${cy}.</span>`}
-$('#sLine').innerHTML=o1?`You crushed <b>${S.n} bags</b> of coffee, with <b>${esc(o1.k)}</b> claiming your heart ${o1.c} times.`:'';
+{const on=!(DB.settings&&DB.settings.caf===false),cy=new Date(),cur=YEAR===String(cy.getFullYear());
+const days=cur?Math.max(7,(cy-new Date(cy.getFullYear(),0,1))/864e5):(+YEAR%4?365:366),cups=(DB.cafes||[]).filter(c=>String(c.date||'').startsWith(YEAR)).length;
+const mg=S.g*10+cups*150,wk=mg/days*7,el=$('#sCaf');el.hidden=!on||!mg;
+if(on&&mg)el.innerHTML=`<span class="mono">Caffeine, estimated</span><b>~${Math.round(wk/50)*50} mg</b><span style="display:block;font-size:14px;color:#5c574f;margin-top:4px">a week, about ${Math.round(mg/days)} mg a day${cur?' so far this year':''}. Based on ${kg(S.g)} of beans${cups?' and '+cups+' café cup'+(cups>1?'s':''):''}.</span>`}
+$('#sLine').innerHTML=o1?`You crushed <b>${bagCount(S.n)} bags</b> of coffee, with <b>${esc(o1.k)}</b> claiming your heart ${o1.c} times.`:'';
 rows('#rRoast',S.roasters);rows('#rOrig',S.origins);rows('#rVar',S.vars);
 const r1=S.roasters[0];$('#lRoast').innerHTML=r1?`<b>${esc(r1.k)}</b> was your go-to, but you spread the love across <b>${S.roasters.length} roasters</b>.`:'';
 $('#lOrig').innerHTML=`Coffee from <b>${S.origins.length} countries</b>${S.ksa?`, including <b>${S.ksa}</b> grown right here in Saudi`:''}.`;
@@ -493,22 +507,27 @@ drawCard();
 const cv=$('#card');
 function wrapText(x,t,X,Y,maxW,lh){const w=t.split(' ');let line='',y=Y;for(const s of w){const tt=line?line+' '+s:s;if(x.measureText(tt).width>maxW&&line){x.fillText(line,X,y);line=s;y+=lh}else line=tt}x.fillText(line,X,y);return y}
 function rr(x,X,Y,W,H,r,f){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,r):x.rect(X,Y,W,H);x.fillStyle=f;x.fill()}
+function waveCtx(x,b,X,Y,w,h,col,sc,al){sc=sc||1;const q=wparams(b),A=q.amp*sc;x.save();x.strokeStyle=col;x.globalAlpha=al||.9;x.lineCap='round';x.lineWidth=q.sw*sc;
+for(let i=0;i<q.lines;i++){const y0=Y+h*(i+1)/(q.lines+1);x.beginPath();for(let t=0;t<=w;t+=4){const y=y0+A*(Math.sin(t/w*q.fr*6.283+i*.5)+q.chop*.55*Math.sin(t/w*q.fr*3.7*6.283+i))*Math.sin(t/w*Math.PI);t?x.lineTo(X+t,y):x.moveTo(X+t,y)}x.stroke()}x.restore()}
 function drawCard(){if(!S.pers)return;
-const x=cv.getContext('2d');const L='#d9f45a',I='#f6f1e7';
-x.fillStyle='#16123a';x.fillRect(0,0,1080,1920);
-x.fillStyle='#4a2a8c';x.beginPath();x.arc(980,160,300,0,7);x.fill();
-x.fillStyle='#223074';x.beginPath();x.arc(60,1820,260,0,7);x.fill();
-x.fillStyle='#b9a7ff';x.font='700 54px Inter';x.fillText('finjan · فنجان · '+YEAR,80,150);
-x.fillStyle=L;x.font='700 230px Inter';x.fillText(S.n,70,420);
-x.fillStyle=I;x.font='600 64px Inter';x.fillText('bags finished',80,500);
-x.fillStyle=L;x.font='700 34px "JetBrains Mono",monospace';x.fillText('MY COFFEE PERSONALITY',80,620);
-x.fillStyle=I;x.font='700 96px Inter';const yy=wrapText(x,S.pers[0],80,720,920,100);
-x.fillStyle='rgba(246,241,231,.75)';x.font='600 40px Inter';const y2=wrapText(x,S.pers[1],80,yy+70,920,54);
-const T=[['WEIGHT',kg(S.g)],['EST. CUPS','~'+S.cups],['ROASTERS',S.roasters.length],['ORIGINS',S.origins.length]];
-let Y=y2+56;T.forEach((t,i)=>{const X=80+(i%2)*470,YY=Y+Math.floor(i/2)*200;rr(x,X,YY,450,180,36,'#2c2560');x.fillStyle=L;x.font='700 30px "JetBrains Mono",monospace';x.fillText(t[0],X+36,YY+62);x.fillStyle=I;x.font='700 64px "JetBrains Mono",monospace';x.fillText(String(t[1]),X+36,YY+142)});
-Y+=410;
+const x=cv.getContext('2d'),INK='#151412',MU='#8c867b',BG='#faf8f4',ACC='#e2651b',MONO='"JetBrains Mono",ui-monospace,monospace';
+x.fillStyle=BG;x.fillRect(0,0,1080,1920);
+x.fillStyle=INK;x.font='800 52px Inter';x.fillText('finjan',80,140);const fw=x.measureText('finjan ').width;x.fillStyle=ACC;x.fillText('فنجان',80+fw,140);
+x.fillStyle=INK;x.font='500 30px '+MONO;x.textAlign='right';x.fillText(YEAR+' WRAPPED',1000,138);x.textAlign='left';
+x.fillStyle=INK;x.font='800 300px Inter';x.fillText(bagCount(S.n),62,440);
+x.font='700 64px Inter';x.fillText('bags of coffee.',80,530);x.fillStyle=MU;x.fillText(kg(S.g)+' of beans.',80,605);
+/* year in waves: every coffee's own wave, layered */
+rr(x,80,660,920,420,44,'#fff');x.save();x.beginPath();x.roundRect?x.roundRect(80,660,920,420,44):x.rect(80,660,920,420);x.clip();
+{const n=Math.max(1,bags.length);bags.forEach((b,k)=>{const c=wcol(b),q=wparams(b),y0=660+30+(k+.5)*(360/n),A=q.amp*1.6;x.strokeStyle=c.fg;x.globalAlpha=.85;x.lineWidth=Math.max(2,Math.min(6,360/n*.55))*(.7+q.sw/3);x.lineCap='round';x.beginPath();
+for(let t=0;t<=920;t+=4){const y=y0+A*(Math.sin(t/920*q.fr*1.6*6.283+k)+q.chop*.5*Math.sin(t/920*q.fr*5*6.283+k))*Math.sin(t/920*Math.PI);t?x.lineTo(80+t,y):x.moveTo(80+t,y)}x.stroke()});x.globalAlpha=1}x.restore();
+x.fillStyle=MU;x.font='500 24px '+MONO;x.fillText('EVERY LINE IS A COFFEE I DRANK',80,1120);
+x.fillStyle=ACC;x.font='500 28px '+MONO;x.fillText('MY COFFEE PERSONALITY',80,1200);
+x.fillStyle=INK;x.font='800 76px Inter';const yy=wrapText(x,S.pers[0],80,1280,920,80);
+const T=[['CUPS','~'+S.cups,'#fff3c4'],['ROASTERS',S.roasters.length,'#ece4ff'],['ORIGINS',S.origins.length,'#dff2e6']];
+let Y=Math.max(yy+30,1340);T.forEach((t,i)=>{const X=80+i*313;rr(x,X,Y,294,170,32,t[2]);x.fillStyle='#5c574f';x.font='500 24px '+MONO;x.fillText(t[0],X+30,Y+52);x.fillStyle=INK;x.font='800 68px Inter';x.fillText(String(t[1]),X+30,Y+136)});
+Y+=200;
 const R=[['#1 ROASTER',S.roasters[0]?.k],['#1 ORIGIN',S.origins[0]?.k],['#1 NOTE',S.notes[0]?.k]];
-R.forEach((t,i)=>{const YY=Y+i*140;rr(x,80,YY,920,124,36,i%2?'#4a2a8c':'#3a2a7a');x.fillStyle=L;x.font='700 28px "JetBrains Mono",monospace';x.fillText(t[0],120,YY+52);x.fillStyle=I;x.font='700 50px Inter';x.fillText(String(t[1]||'-'),120,YY+108)});
+R.forEach((t,i)=>{const YY=Y+i*96;x.fillStyle='#ebe7df';x.fillRect(80,YY,920,2);x.fillStyle=MU;x.font='500 24px '+MONO;x.fillText(t[0],80,YY+60);x.fillStyle=INK;x.font='700 46px Inter';x.textAlign='right';x.fillText(String(t[1]||'-'),1000,YY+64);x.textAlign='left'});
 }
 document.fonts&&document.fonts.ready.then(drawCard);
 
@@ -675,7 +694,7 @@ DB.bags=DB.bags||[];DB.cafes=DB.cafes||[]}
 let saveQ=Promise.resolve();
 function save(msg){cache();if(!isOwner()){toast('Add your GitHub token in Settings to save');return saveQ}
 saveQ=saveQ.then(async()=>{const put=async()=>{const body={message:msg,content:enc(JSON.stringify(DB,null,1))};if(SHA)body.sha=SHA;const r=await gh('PUT','contents/data.json',body);SHA=r.content.sha};
-try{await put();toast('Saved')}catch(e){if(e.status===409||e.status===422){try{const c=await gh('GET','contents/data.json');SHA=c.sha;await put();toast('Saved')}catch(e2){toast('Not saved: '+e2.message)}}else toast('Not saved: '+e.message)}});return saveQ}
+try{await put();toast('Saved');backup().catch(()=>{})}catch(e){if(e.status===409||e.status===422){try{const c=await gh('GET','contents/data.json');SHA=c.sha;await put();toast('Saved')}catch(e2){toast('Not saved: '+e2.message)}}else toast('Not saved: '+e.message)}});return saveQ}
 async function putPhoto(id,blob){const p='photos/'+id+'.jpg';await gh('PUT','contents/'+p,{message:'Photo '+id,content:await blobB64(blob)});return p}
 const PROMPT=`You read specialty coffee bag labels, in Arabic and English. List every distinct coffee visible in this photo. Reply with ONLY a JSON array of objects with these keys: roaster (English name of the roastery), name (coffee or lot name), origin (country in English, or "Blend"), process (Washed, Natural, Honey, Anaerobic, Infused, or as printed; "" if not shown), variety ("" if not shown), notes (array of tasting notes in English), grams (number; 250 if not printed), estimated (true if grams was not printed), coe (true if a Cup of Excellence badge is visible). Translate Arabic to English. If no coffee label is visible reply [].`;
 async function scan(blob){
@@ -688,8 +707,12 @@ function fromScan(o,photo,yr){const past=yr&&yr!==String(new Date().getFullYear(
 return{id:uid('b'),r:String(o.roaster||'Unknown roaster'),n:String(o.name||''),o:String(o.origin||''),p:String(o.process||''),v:String(o.variety||''),t:Array.isArray(o.notes)?o.notes.map(String):[],g:+o.grams||250,e:o.estimated?1:0,c:o.coe?1:0,status:past?'finished':'open',fin:past?yr:'',added:today(),photo}}
 const phURL=b=>b.photo?(LOCALPH[b.id]||LOCALPH[b.photo]||b.photo):'';
 
-function years(){const ys=new Set([String(new Date().getFullYear())]);DB.bags.forEach(b=>{const y=yearOf(b);if(/^\d{4}$/.test(y))ys.add(y)});(DB.cafes||[]).forEach(c=>{const y=String(c.date||'').slice(0,4);if(/^\d{4}$/.test(y))ys.add(y)});return[...ys].sort().reverse()}
-function setBags(){bags=DB.bags.filter(b=>yearOf(b)===YEAR).map(b=>({...b,t:b.t||[]}))}
+function years(){const ys=new Set([String(new Date().getFullYear())]);DB.bags.forEach(b=>{const y=yearOf(b);if(/^\d{4}$/.test(y))ys.add(y);Object.keys(b.u||{}).forEach(k=>{if(/^\d{4}$/.test(k)&&+b.u[k]>0)ys.add(k)})});(DB.cafes||[]).forEach(c=>{const y=String(c.date||'').slice(0,4);if(/^\d{4}$/.test(y))ys.add(y)});return[...ys].sort().reverse()}
+const usedSum=(b,skip)=>Object.entries(b.u||{}).reduce((a,[y,v])=>a+(y===skip?0:(+v||0)),0);
+function setBags(){bags=[];DB.bags.forEach(b=>{const y=yearOf(b);
+if(y===YEAR){const g=Math.max(0,(+b.g||0)-usedSum(b,YEAR));bags.push({...b,t:b.t||[],g,fr:(+b.g?g/+b.g:1)})}
+else if(b.u&&+b.u[YEAR]>0)bags.push({...b,t:b.t||[],g:+b.u[YEAR],part:1,fr:Math.min(1,+b.u[YEAR]/(+b.g||+b.u[YEAR]))})})}
+function bagCount(n){const r=Math.round(n*10)/10,w=Math.floor(r+1e-9),f=Math.round((r-w)*10)/10;const sym={.5:'½',.3:'⅓',.2:'¼',.8:'¾',.7:'⅔'}[f];return f?(sym?(w||'')+sym:r.toFixed(1)):String(w)}
 function refresh(){
 const ys=years();if(!ys.includes(YEAR))YEAR=ys[0];
 $('#yr').innerHTML=ys.map(y=>`<option${y===YEAR?' selected':''}>${y}</option>`).join('');$('#cyr').innerHTML=ys.map(y=>`<option${y===YEAR?' selected':''}>${y}</option>`).join('');
@@ -697,7 +720,7 @@ const cy=new Date().getFullYear(),keepYr=$('#bulkyr').value;$('#bulkyr').innerHT
 setBags();render();
 document.querySelectorAll('.slide > .k.mono').forEach(e=>{e.textContent=e.textContent.replace(/\d{4}$/,YEAR)});
 document.title='Finjan '+YEAR;
-renderBags();renderCafes();renderWex();
+renderBags();renderCafes();renderWex();{const c=document.getElementById('cafOn');if(c)c.checked=!(DB.settings&&DB.settings.caf===false)}
 applyOwner()}
 function renderWex(){const pick=f=>DB.bags.find(f),t=b=>(b.t||[]).join(' ').toLowerCase(),p=b=>(b.p||'').toLowerCase();
 const ex=[pick(b=>/wash/.test(p(b))&&/choc|nut|caramel/.test(t(b))),pick(b=>p(b)==='natural'&&/berr|strawberr/.test(t(b))),pick(b=>/anaer/.test(p(b))&&/lime|berr|citr|strawberr/.test(t(b)))].filter(Boolean);
@@ -717,7 +740,7 @@ const list=DB.bags.map((b,i)=>({b,i})).filter(({b})=>(bF==='all'||(bF==='open'?b
 .sort((a,b)=>String(b.b.fin||b.b.added||'').localeCompare(String(a.b.fin||a.b.added||''))||b.i-a.i);
 $('#blist').innerHTML=list.map(({b,i})=>{const ph=phURL(b),col=FCOL[famOf({t:b.t||[]})]||'#7d8597';
 return`<div class="bi tap" data-v="${i}">${wthumb(b)}
-<div><h4>${esc(b.r)} · ${esc(b.n)}</h4><div class="m">${esc([b.o,b.p,(+b.e?'~':'')+b.g+' g'].filter(Boolean).join(' · '))}</div><div class="st">${b.status==='finished'?'FINISHED '+esc(b.fin||''):'OPEN'}</div></div>
+<div><h4>${esc(b.r)} · ${esc(b.n)}</h4><div class="m">${esc([b.o,b.p,(+b.e?'~':'')+b.g+' g'].filter(Boolean).join(' · '))}</div><div class="st">${b.status==='finished'?'FINISHED '+esc(b.fin||''):'OPEN'}${Object.entries(b.u||{}).filter(([y,v])=>+v>0).map(([y,v])=>` · ${bagCount(v/(+b.g||v))} bag in ${esc(y)}`).join('')}</div>${b.status!=='finished'&&b.u?`<div style="height:4px;border-radius:9px;background:var(--line);margin-top:6px;max-width:160px"><i style="display:block;height:100%;border-radius:9px;background:var(--ink);width:${Math.max(4,100-100*usedSum(b)/(+b.g||1)).toFixed(0)}%"></i></div>`:''}</div>
 <div class="ac">${isOwner()?(b.status!=='finished'?`<button class="btn lime sm" data-fin="${i}">Finished</button>`:'')+`<button class="btn sm" data-ed="${i}">Edit</button>`:''}</div></div>`}).join('')||`<p class="empty">${DB.bags.length?'No bags match.':'No bags yet.'}</p>`}
 $('#bseg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){bF=b.dataset.f;renderBags()}});
 $('#bq').addEventListener('input',e=>{bQ=e.target.value;renderBags()});
@@ -732,7 +755,9 @@ function openEd(i,draft){edI=i;edDraft=draft||null;delArm=false;$('#edDel').text
 const b=i>=0?DB.bags[i]:draft||{r:'',n:'',o:'',p:'',v:'',t:[],g:250,c:0,status:'open',fin:''};
 $('#edT').textContent=i>=0?'Edit bag':'Add a bag';
 const ph=phURL(b);$('#edP').hidden=!ph;if(ph)$('#edP').src=ph;
-ef.r.value=b.r||'';ef.n.value=b.n||'';ef.o.value=b.o||'';ef.p.value=b.p||'';ef.v.value=b.v||'';ef.t.value=(b.t||[]).join(', ');ef.g.value=b.g||250;ef.c.value=String(+b.c||0);ef.st.value=b.status==='finished'?'finished':'open';ef.fin.value=b.fin||'';
+ef.r.value=b.r||'';ef.n.value=b.n||'';ef.o.value=b.o||'';ef.p.value=b.p||'';ef.v.value=b.v||'';ef.t.value=(b.t||[]).join(', ');ef.g.value=b.g||250;ef.c.value=String(+b.c||0);ef.st.value=b.status==='finished'?'finished':'open';ef.fin.value=b.fin||'';ef.left.value='';
+{const cy=String(new Date().getFullYear()),u=Object.entries(b.u||{}).filter(([y,v])=>+v>0);$('#wgh').hidden=i<0||b.status==='finished';
+$('#wghN').textContent=(u.length?'Counted so far: '+u.map(([y,v])=>v+' g in '+y).join(', ')+'. ':'')+'The grams you drank go to '+cy+'. The rest counts in the year you finish it.'}
 ed.showModal?ed.showModal():ed.setAttribute('open','')}
 $('#addb').addEventListener('click',()=>openEd(-1));
 $('#edX').addEventListener('click',()=>ed.close());
@@ -741,7 +766,10 @@ ef.addEventListener('submit',e=>{e.preventDefault();
 const st=ef.st.value,fin=st==='finished'?(ef.fin.value.trim()||today()):'';
 const v={r:ef.r.value.trim(),n:ef.n.value.trim(),o:ef.o.value.trim(),p:ef.p.value.trim(),v:ef.v.value.trim(),t:ef.t.value.split(',').map(s=>s.trim()).filter(Boolean),g:Math.max(1,+ef.g.value||250),c:+ef.c.value,status:st,fin};
 if(!v.r||!v.n)return;
-if(edI>=0){const b=DB.bags[edI];if(+b.g!==v.g)b.e=0;Object.assign(b,v)}else DB.bags.push({id:uid('b'),e:0,added:today(),photo:'',...(edDraft||{}),...v});
+{const prev=edI>=0?DB.bags[edI]:null,left=ef.left.value.trim();v.u={...(prev&&prev.u||{})};
+if(left!==''&&st!=='finished'){const cy=String(new Date().getFullYear()),drank=Math.max(0,v.g-Math.min(v.g,+left)-usedSum({u:v.u},cy));v.u[cy]=drank}
+Object.keys(v.u).forEach(k=>{if(!(+v.u[k]>0))delete v.u[k]});if(!Object.keys(v.u).length)delete v.u}
+if(edI>=0){const b=DB.bags[edI];if(+b.g!==v.g)b.e=0;Object.assign(b,v);if(!v.u)delete b.u}else DB.bags.push({id:uid('b'),e:0,added:today(),photo:'',...(edDraft||{}),...v});
 ed.close();save((edI>=0?'Edited ':'Added ')+v.r+' '+v.n);refresh()});
 
 /* scan */
@@ -827,6 +855,13 @@ try{const r=await gh('GET','');out.push(r.permissions&&r.permissions.push?'GitHu
 if(CFG.gkey){try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(CFG.gmodel)}?key=${encodeURIComponent(CFG.gkey)}`);out.push(r.ok?'Gemini: ready.':'Gemini: error '+r.status+'. Check the key or model name.')}catch(e){out.push('Gemini: '+e.message)}}else out.push('Gemini: no key, scanning is off.');
 $('#sstat').textContent=out.join(' ')});
 $('#logout').addEventListener('click',()=>{['cw_token','cw_gkey'].forEach(k=>LSS(k,''));fillSettings();refresh();$('#sstat').textContent='Keys removed from this phone.'});
+$('#cafOn').checked=!(DB.settings&&DB.settings.caf===false);
+$('#cafOn').addEventListener('change',e=>{DB.settings={...(DB.settings||{}),caf:e.target.checked};save(e.target.checked?'Caffeine on':'Caffeine off');refresh()});
+async function backup(force){if(!isOwner())return;const ym=today().slice(0,7);if(!force&&localStorage.getItem('cw_bk')===ym)return;
+const path='contents/backups/data-'+ym+'.json';let sha;try{sha=(await gh('GET',path)).sha}catch(e){}
+const body={message:'Monthly backup '+ym,content:enc(JSON.stringify(DB,null,1))};if(sha)body.sha=sha;
+await gh('PUT',path,body);localStorage.setItem('cw_bk',ym);$('#bkN').textContent='Last backup: '+ym+'. Saved to backups/data-'+ym+'.json in your repo.'}
+$('#bkNow').addEventListener('click',async()=>{try{await backup(true);toast('Backed up')}catch(e){toast('Backup failed: '+e.message)}});
 $('#exp').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));a.download='coffee-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()});
 $('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.bags))throw 0;DB={bags:d.bags,cafes:d.cafes||[]};save('Restored backup');refresh();toast('Backup restored')}catch(_){toast('That file is not a coffee backup')}});
 
