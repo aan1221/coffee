@@ -178,6 +178,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .cd .bc{display:none}.cd.flip .bc{display:flex}.cd.flip .fc{display:none}
 .fc,.bc{position:absolute;inset:0;border-radius:26px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:20px;display:flex;flex-direction:column;gap:8px}
 .bc{background:#211b4a;color:var(--ink)}
+.cvw{position:relative;height:min(470px,116vw);perspective:1200px;margin:4px 0 12px}.cvw .cd{cursor:pointer}
+.bi.tap{cursor:pointer}.bi.tap:active{background:#28215a}
+.f details{grid-column:1/-1}.f summary{cursor:pointer;color:var(--lime);font:700 14px 'Space Mono',monospace;margin:4px 0 8px}.f details .f{padding:0}
 .fc::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.35),transparent 45%);mix-blend-mode:soft-light;pointer-events:none}
 .cd.coe .fc::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,235,160,.55) 45%,rgba(160,255,240,.4) 52%,transparent 65%);background-size:250% 250%;animation:foil 3.5s linear infinite;mix-blend-mode:overlay;pointer-events:none}
 @keyframes foil{from{background-position:120% 0}to{background-position:-120% 0}}
@@ -314,9 +317,17 @@ dialog.ed h3{font-size:24px;margin-bottom:10px}
 <form class="f" id="cf">
 <label>Café<input name="cafe" required list="cafelist" autocomplete="off"></label>
 <label>Drink<input name="drink" required list="drinklist" placeholder="V60, flat white…"></label>
-<label>Coffee origin<input name="origin" list="originlist" placeholder="Optional"></label>
 <label>Date<input name="date" type="date" required></label>
-<div class="w"><button class="btn lime" style="width:100%">Add cup</button></div>
+<div class="w"><label class="btn" for="csnap" style="display:inline-flex;align-items:center;width:100%;justify-content:center">Scan the bean card or menu</label><input type="file" id="csnap" accept="image/*" hidden><span class="note" id="cscan"></span></div>
+<details id="cdet"><summary>Coffee details (optional)</summary><div class="f">
+<label>Roaster<input name="roaster" autocomplete="off"></label>
+<label>Coffee name<input name="cname" autocomplete="off"></label>
+<label>Origin<input name="origin" list="originlist"></label>
+<label>Process<input name="process" placeholder="Natural, Washed…"></label>
+<label>Variety<input name="variety"></label>
+<label class="w">Notes<input name="notes" placeholder="Comma separated"></label>
+</div></details>
+<div class="w row2"><button class="btn lime" id="cfgo" style="flex:1">Add cup</button><button class="btn ghost" type="button" id="cfx" hidden>Cancel edit</button></div>
 </form>
 <datalist id="cafelist"></datalist><datalist id="drinklist"></datalist><datalist id="originlist"></datalist>
 </div>
@@ -352,6 +363,7 @@ dialog.ed h3{font-size:24px;margin-bottom:10px}
 <button data-t="s" class="owner-tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</button>
 </nav>
 
+<dialog class="ed" id="cv"><div class="cvw" id="cvw"></div><p class="note" style="text-align:center;margin:0 0 10px">Tap the card to flip it</p><div class="row2" id="cva" style="justify-content:center"></div></dialog>
 <dialog class="ed" id="ed"><form id="ef" method="dialog">
 <h3 id="edT">Bag</h3>
 <img class="ph" id="edP" alt="" hidden>
@@ -617,7 +629,7 @@ let DB={bags:[],cafes:[]},SHA=null,YEAR=String(new Date().getFullYear());
 const LOCALPH={};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const yearOf=b=>b.status==='finished'?String(b.fin||'').slice(0,4):'';
+const yearOf=b=>b.status==='finished'?String(b.fin||'').slice(0,4):String(new Date().getFullYear());
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 const enc=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(x)};
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
@@ -674,12 +686,13 @@ const q=bQ.toLowerCase();
 const list=DB.bags.map((b,i)=>({b,i})).filter(({b})=>(bF==='all'||(bF==='open'?b.status!=='finished':b.status==='finished'))&&(!q||[b.r,b.n,b.o,b.p,b.v,...(b.t||[])].join(' ').toLowerCase().includes(q)))
 .sort((a,b)=>String(b.b.fin||b.b.added||'').localeCompare(String(a.b.fin||a.b.added||''))||b.i-a.i);
 $('#blist').innerHTML=list.map(({b,i})=>{const ph=phURL(b),col=FCOL[famOf({t:b.t||[]})]||'#7d8597';
-return`<div class="bi"><div class="th" style="${ph?`background-image:url('${esc(ph)}')`:`background:${col}`}">${ph?'':esc((b.r||'?')[0])}</div>
+return`<div class="bi tap" data-v="${i}"><div class="th" style="${ph?`background-image:url('${esc(ph)}')`:`background:${col}`}">${ph?'':esc((b.r||'?')[0])}</div>
 <div><h4>${esc(b.r)} · ${esc(b.n)}</h4><div class="m">${esc([b.o,b.p,(+b.e?'~':'')+b.g+' g'].filter(Boolean).join(' · '))}</div><div class="st">${b.status==='finished'?'FINISHED '+esc(b.fin||''):'OPEN'}</div></div>
 <div class="ac">${isOwner()?(b.status!=='finished'?`<button class="btn lime sm" data-fin="${i}">Finished</button>`:'')+`<button class="btn sm" data-ed="${i}">Edit</button>`:''}</div></div>`}).join('')||`<p class="empty">${DB.bags.length?'No bags match.':'No bags yet.'}</p>`}
 $('#bseg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){bF=b.dataset.f;renderBags()}});
 $('#bq').addEventListener('input',e=>{bQ=e.target.value;renderBags()});
 $('#blist').addEventListener('click',e=>{const f=e.target.closest('[data-fin]'),d=e.target.closest('[data-ed]');
+if(!f&&!d){const v=e.target.closest('[data-v]');if(v)viewBag(+v.dataset.v);return}
 if(f){const b=DB.bags[+f.dataset.fin];b.status='finished';b.fin=today();save('Finished '+b.r+' '+b.n);refresh();toast('Logged as finished today')}
 if(d)openEd(+d.dataset.ed)});
 
@@ -720,13 +733,59 @@ save('Scanned '+files.length+' photo'+(files.length>1?'s':''));refresh()});
 function renderCafes(){const all=[...(DB.cafes||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 const yr=all.filter(c=>String(c.date).startsWith(YEAR));const top=tally(yr.map(c=>({k:c.cafe,g:0})),x=>x.k)[0];
 $('#cstat').innerHTML=`<div><b>${yr.length}</b><span>cups in ${YEAR}</span></div><div><b>${new Set(yr.map(c=>c.cafe.toLowerCase())).size}</b><span>cafés</span></div><div><b style="font-size:16px;font-family:Fredoka">${esc(top?top.k:'-')}</b><span>most visited</span></div>`;
-$('#clist').innerHTML=all.map(c=>`<div class="bi" style="grid-template-columns:minmax(0,1fr) auto"><div><h4>${esc(c.cafe)} · ${esc(c.drink)}</h4><div class="m">${esc([c.origin,c.date].filter(Boolean).join(' · '))}</div></div><div class="ac">${isOwner()?`<button class="btn sm ghost" data-cd="${esc(c.id)}">Remove</button>`:''}</div></div>`).join('')||'<p class="empty">No café cups logged yet.</p>';
+$('#clist').innerHTML=all.map(c=>{const col=FCOL[famOf({t:c.t||[]})]||'#7d8597';return`<div class="bi tap" data-cv="${esc(c.id)}"><div class="th" style="background:${col}">${esc((c.cafe||'?')[0])}</div><div><h4>${esc(c.cafe)} · ${esc(c.drink)}</h4><div class="m">${esc([c.r,c.n,c.origin].filter(Boolean).join(' · '))}</div><div class="st">${esc(c.date||'')}</div></div><div class="ac"></div></div>`}).join('')||'<p class="empty">No café cups logged yet.</p>';
 const uniq=k=>[...new Set(all.map(c=>c[k]).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
 $('#cafelist').innerHTML=uniq('cafe');$('#drinklist').innerHTML=uniq('drink');$('#originlist').innerHTML=uniq('origin');
 if(!$('#cf').date.value)$('#cf').date.value=today()}
-$('#cf').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const c={id:uid('c'),cafe:f.cafe.value.trim(),drink:f.drink.value.trim(),origin:f.origin.value.trim(),date:f.date.value||today()};if(!c.cafe||!c.drink)return;
-DB.cafes.push(c);f.drink.value='';f.origin.value='';save('Cup at '+c.cafe);refresh()});
-$('#clist').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(!b)return;if(b.dataset.arm){DB.cafes=DB.cafes.filter(c=>c.id!==b.dataset.cd);save('Removed a cup');refresh()}else{b.dataset.arm=1;b.textContent='Tap again'}});
+let cEdit=null,cPhoto='';
+const cf=$('#cf');
+function resetCf(){['drink','roaster','cname','origin','process','variety','notes'].forEach(k=>cf[k].value='');cEdit=null;cPhoto='';$('#cfgo').textContent='Add cup';$('#cfx').hidden=true;$('#cscan').textContent='';$('#cdet').open=false}
+cf.addEventListener('submit',e=>{e.preventDefault();const f=cf;
+const c={cafe:f.cafe.value.trim(),drink:f.drink.value.trim(),date:f.date.value||today(),r:f.roaster.value.trim(),n:f.cname.value.trim(),origin:f.origin.value.trim(),p:f.process.value.trim(),v:f.variety.value.trim(),t:f.notes.value.split(',').map(x=>x.trim()).filter(Boolean)};
+if(!c.cafe||!c.drink)return;
+if(cEdit){const o=DB.cafes.find(x=>x.id===cEdit);if(o){Object.assign(o,c);if(cPhoto)o.photo=cPhoto}save('Edited cup at '+c.cafe)}
+else{DB.cafes.push({id:uid('c'),photo:cPhoto,...c});save('Cup at '+c.cafe)}
+resetCf();refresh()});
+$('#cfx').addEventListener('click',resetCf);
+$('#csnap').addEventListener('change',async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;const say=t=>$('#cscan').textContent=t;
+if(!CFG.gkey){say('Add a Gemini key in Settings to scan.');return}
+say('Reading…');try{const small=await shrink(file,1400,.85),keep=await shrink(file,900,.8);
+const found=await scan(small);if(!found.length){say('No coffee details found in that photo.');return}
+const o=found[0];cf.roaster.value=o.roaster||'';cf.cname.value=o.name||'';cf.origin.value=o.origin&&o.origin!=='Blend'?o.origin:(o.origin||'');cf.process.value=o.process||'';cf.variety.value=o.variety||'';cf.notes.value=(o.notes||[]).join(', ');$('#cdet').open=true;
+say('Filled in. Check it, then add the cup.');
+try{const id=uid('p');cPhoto=await putPhoto(id,keep);LOCALPH[cPhoto]=URL.createObjectURL(keep)}catch(err){}
+}catch(err){say(err.message)}});
+$('#clist').addEventListener('click',e=>{const v=e.target.closest('[data-cv]');if(v)viewCup(v.dataset.cv)});
+
+/* card viewer */
+const cvD=$('#cv');
+function viewCard(o){const col=FCOL[famOf({t:o.t||[]})]||'#7d8597',ink=lum(col)>.6?'#1b1530':'#fbf6ea',pg=procGroup(o.p||'');
+$('#cvw').innerHTML=`<div class="cd${o.coe?' coe':''}" data-d="0" style="z-index:5"><div class="in">
+<div class="fc" style="background:${PAT[pg]||PAT.Infused},${col};color:${ink}">
+<div class="tp"><span>${esc(o.tagL)}</span><span>${esc(o.tagR)}</span></div>
+<div class="og">${esc(o.big)}</div><div class="pr">${esc(o.sub||'')}</div>
+<div class="nm"><small>${esc(o.small)}</small><b>${esc(o.title)}</b><div class="nt">${(o.t||[]).slice(0,5).map(t=>`<i style="background:${FCOL[fam(t)]?FCOL[fam(t)]+'55':'#e6e0f2'}">${esc(t)}</i>`).join('')||'<i style="background:#e6e0f2">No notes listed</i>'}</div></div></div>
+<div class="bc"><small>${esc(o.small)}</small><h4>${esc(o.title)}</h4><dl>${o.rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v||'Not listed')}</dd>`).join('')}</dl>
+${o.photo?`<img src="${esc(o.photo)}" alt="" style="margin-top:auto;width:100%;max-height:34%;object-fit:cover;border-radius:14px">`:''}</div></div></div>`;
+$('#cvw .cd').addEventListener('click',e=>flipCard(e.currentTarget));
+$('#cva').innerHTML=o.actions||'';cvD.showModal?cvD.showModal():cvD.setAttribute('open','')}
+cvD.addEventListener('click',e=>{if(e.target===cvD)cvD.close()});
+function viewBag(i){const b=DB.bags[i];if(!b)return;
+viewCard({t:b.t||[],p:b.p,coe:+b.c,tagL:b.status==='finished'?'FINISHED '+(b.fin||''):'OPEN',tagR:+b.c?'CUP OF EXCELLENCE':procGroup(b.p||'').toUpperCase(),big:b.o||'Blend',sub:[b.p,b.v].filter(Boolean).join(' · '),small:b.r,title:b.n,photo:phURL(b),
+rows:[['Origin',b.o],['Process',b.p],['Variety',b.v],['Bag',(+b.e?'~':'')+b.g+' g'],['Flavour',famsOf({t:b.t||[]}).join(', ')],['Notes',(b.t||[]).join(', ')]],
+actions:`${isOwner()&&b.status!=='finished'?`<button class="btn lime" data-vfin="${i}">Finished</button>`:''}${isOwner()?`<button class="btn" data-ved="${i}">Edit</button>`:''}<button class="btn ghost" data-vx>Close</button>`})}
+function viewCup(id){const c=(DB.cafes||[]).find(x=>x.id===id);if(!c)return;
+viewCard({t:c.t||[],p:c.p,tagL:'CAFÉ CUP',tagR:c.date||'',big:c.origin||c.drink,sub:[c.p,c.v].filter(Boolean).join(' · '),small:(c.r?c.r+' at ':'')+c.cafe,title:c.n||c.drink,photo:c.photo?(LOCALPH[c.photo]||c.photo):'',
+rows:[['Café',c.cafe],['Drink',c.drink],['Date',c.date],['Roaster',c.r],['Coffee',c.n],['Origin',c.origin],['Process',c.p],['Variety',c.v],['Notes',(c.t||[]).join(', ')]],
+actions:`${isOwner()?`<button class="btn" data-ced="${esc(id)}">Edit</button><button class="btn ghost" data-cdel="${esc(id)}">Remove</button>`:''}<button class="btn ghost" data-vx>Close</button>`})}
+$('#cva').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+if(t.hasAttribute('data-vx')){cvD.close();return}
+if(t.dataset.vfin){const b=DB.bags[+t.dataset.vfin];b.status='finished';b.fin=today();cvD.close();save('Finished '+b.r+' '+b.n);refresh();toast('Logged as finished today');return}
+if(t.dataset.ved){cvD.close();openEd(+t.dataset.ved);return}
+if(t.dataset.cdel){if(!t.dataset.arm){t.dataset.arm=1;t.textContent='Tap again to remove';return}DB.cafes=DB.cafes.filter(c=>c.id!==t.dataset.cdel);cvD.close();save('Removed a cup');refresh();return}
+if(t.dataset.ced){const c=DB.cafes.find(x=>x.id===t.dataset.ced);cvD.close();if(!c)return;cEdit=c.id;cPhoto='';
+cf.cafe.value=c.cafe||'';cf.drink.value=c.drink||'';cf.date.value=c.date||today();cf.roaster.value=c.r||'';cf.cname.value=c.n||'';cf.origin.value=c.origin||'';cf.process.value=c.p||'';cf.variety.value=c.v||'';cf.notes.value=(c.t||[]).join(', ');
+$('#cdet').open=true;$('#cfgo').textContent='Save cup';$('#cfx').hidden=false;cf.scrollIntoView({behavior:'smooth'})}});
 
 /* settings */
 const sf=$('#sf');
