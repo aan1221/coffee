@@ -77,6 +77,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="tile"><span class="mono">Origins</span><b id="sOrig"></b></div>
 </div>
 <p class="lede" id="sLine"></p>
+<div class="tile" id="sProj" hidden style="margin-top:4px"></div>
 <div class="nav"><span></span><button data-go="1">Next ›</button></div>
 </section>
 
@@ -454,6 +455,8 @@ function render(){
 compute();
 $('#sBags').textContent=S.n;$('#sKg').textContent=kg(S.g);$('#sCups').textContent='~'+S.cups;$('#sRoast').textContent=S.roasters.length;$('#sOrig').textContent=S.origins.length;
 const o1=S.origins[0];
+{const cy=String(new Date().getFullYear()),op=YEAR===cy?DB.bags.filter(b=>b.status!=='finished'):[];const og=op.reduce((a,b)=>a+(+b.g||0),0);const pj=$('#sProj');pj.hidden=!op.length;
+if(op.length)pj.innerHTML=`<span class="mono">On track for</span><b>${kg(S.g+og)}</b><span style="display:block;font-size:14px;color:var(--mute);margin-top:4px">${op.length} bag${op.length>1?'s':''} still open (${kg(og)}). Finish ${op.length>1?'them':'it'} and that's your ${cy}.</span>`}
 $('#sLine').innerHTML=o1?`You crushed <b>${S.n} bags</b> of coffee, with <b>${esc(o1.k)}</b> claiming your heart ${o1.c} times.`:'';
 rows('#rRoast',S.roasters);rows('#rOrig',S.origins);rows('#rVar',S.vars);
 const r1=S.roasters[0];$('#lRoast').innerHTML=r1?`<b>${esc(r1.k)}</b> was your go-to, but you spread the love across <b>${S.roasters.length} roasters</b>.`:'';
@@ -629,7 +632,7 @@ let DB={bags:[],cafes:[]},SHA=null,YEAR=String(new Date().getFullYear());
 const LOCALPH={};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const yearOf=b=>b.status==='finished'?String(b.fin||'').slice(0,4):String(new Date().getFullYear());
+const yearOf=b=>b.status==='finished'?String(b.fin||'').slice(0,4):'';
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 const enc=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(x)};
 const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
