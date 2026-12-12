@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Coffee">
+<meta name="apple-mobile-web-app-title" content="Finjan">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>Coffee Wrapped</title>
+<title>Finjan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Manrope:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .s2{background:#e0582f}.s3{background:#94427a}.s4{background:#4a2a8c}.s5{background:#1f7a5a}.s6{background:#223074}.s7{background:#c23a4e}.s8{background:#16123a}
 </style>
 <div class="tab" id="tab-w">
-<header class="top"><div class="brand">coffee <b>wrapped</b></div><select class="yr" id="yr" aria-label="Year"></select></header>
+<header class="top"><div class="brand">finjan <b>فنجان</b></div><select class="yr" id="yr" aria-label="Year"></select></header>
 <div class="bars" id="bars"></div>
 <main class="deck" id="deck" tabindex="0" aria-label="Your coffee year, 8 slides">
 
@@ -310,7 +310,7 @@ dialog.ed h3{font-size:24px;margin-bottom:10px}
 </section>
 
 <section class="tab pg" id="tab-c" hidden aria-label="Cafés">
-<h2>Café cups</h2>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2>Café cups</h2><select class="yr" id="cyr" aria-label="Year"></select></div>
 <p>Every cup you drank out.</p>
 <div class="stat" id="cstat"></div>
 <div class="card2 owner">
@@ -488,7 +488,7 @@ const x=cv.getContext('2d');const L='#d9f45a',I='#f6f1e7';
 x.fillStyle='#16123a';x.fillRect(0,0,1080,1920);
 x.fillStyle='#4a2a8c';x.beginPath();x.arc(980,160,300,0,7);x.fill();
 x.fillStyle='#223074';x.beginPath();x.arc(60,1820,260,0,7);x.fill();
-x.fillStyle='#b9a7ff';x.font='700 54px Fredoka';x.fillText('coffee wrapped '+YEAR,80,150);
+x.fillStyle='#b9a7ff';x.font='700 54px Fredoka';x.fillText('finjan · فنجان · '+YEAR,80,150);
 x.fillStyle=L;x.font='700 230px Fredoka';x.fillText(S.n,70,420);
 x.fillStyle=I;x.font='600 64px Fredoka';x.fillText('bags finished',80,500);
 x.fillStyle=L;x.font='700 34px "Space Mono"';x.fillText('MY COFFEE PERSONALITY',80,620);
@@ -513,7 +513,7 @@ deck.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(
 deck.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur()+1);if(e.key==='ArrowLeft')go(cur()-1)});
 
 
-$('#dl').addEventListener('click',()=>{cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='coffee-wrapped-'+YEAR+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('#dlMsg').textContent='Saved. On iPhone, long-press the card to save it to Photos.'},'image/png')});
+$('#dl').addEventListener('click',()=>{cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='finjan-'+YEAR+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('#dlMsg').textContent='Saved. On iPhone, long-press the card to save it to Photos.'},'image/png')});
 
 
 /* coffee deck */
@@ -670,15 +670,17 @@ function years(){const ys=new Set([String(new Date().getFullYear())]);DB.bags.fo
 function setBags(){bags=DB.bags.filter(b=>yearOf(b)===YEAR).map(b=>({...b,t:b.t||[]}))}
 function refresh(){
 const ys=years();if(!ys.includes(YEAR))YEAR=ys[0];
-$('#yr').innerHTML=ys.map(y=>`<option${y===YEAR?' selected':''}>${y}</option>`).join('');
+$('#yr').innerHTML=ys.map(y=>`<option${y===YEAR?' selected':''}>${y}</option>`).join('');$('#cyr').innerHTML=ys.map(y=>`<option${y===YEAR?' selected':''}>${y}</option>`).join('');
 const cy=new Date().getFullYear(),keepYr=$('#bulkyr').value;$('#bulkyr').innerHTML=`<option value="">${cy}, still drinking</option>`+[0,1,2,3,4,5].map(k=>`<option value="${cy-k}">${cy-k}, finished</option>`).join('');$('#bulkyr').value=keepYr||'';
 setBags();render();
 document.querySelectorAll('.slide > .k.mono').forEach(e=>{e.textContent=e.textContent.replace(/\d{4}$/,YEAR)});
-document.title='Coffee Wrapped '+YEAR;
+document.title='Finjan '+YEAR;
 renderBags();renderCafes();
 applyOwner()}
 function applyOwner(){document.querySelectorAll('.owner').forEach(e=>e.hidden=!isOwner());document.querySelector('.owner-tab').hidden=!isOwner()&&location.hash!=='#settings'}
-$('#yr').addEventListener('change',e=>{YEAR=e.target.value;setBags();render();document.querySelectorAll('.slide > .k.mono').forEach(x=>{x.textContent=x.textContent.replace(/\d{4}$/,YEAR)});renderCafes()});
+function setYear(y){YEAR=y;$('#yr').value=y;$('#cyr').value=y;setBags();render();document.querySelectorAll('.slide > .k.mono').forEach(x=>{x.textContent=x.textContent.replace(/\d{4}$/,YEAR)});renderCafes()}
+$('#cyr').addEventListener('change',e=>setYear(e.target.value));
+$('#yr').addEventListener('change',e=>{YEAR=e.target.value;$('#cyr').value=YEAR;setBags();render();document.querySelectorAll('.slide > .k.mono').forEach(x=>{x.textContent=x.textContent.replace(/\d{4}$/,YEAR)});renderCafes()});
 
 /* bags tab */
 let bF='open',bQ='';
@@ -736,7 +738,7 @@ save('Scanned '+files.length+' photo'+(files.length>1?'s':''));refresh()});
 function renderCafes(){const all=[...(DB.cafes||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 const yr=all.filter(c=>String(c.date).startsWith(YEAR));const top=tally(yr.map(c=>({k:c.cafe,g:0})),x=>x.k)[0];
 $('#cstat').innerHTML=`<div><b>${yr.length}</b><span>cups in ${YEAR}</span></div><div><b>${new Set(yr.map(c=>c.cafe.toLowerCase())).size}</b><span>cafés</span></div><div><b style="font-size:16px;font-family:Fredoka">${esc(top?top.k:'-')}</b><span>most visited</span></div>`;
-$('#clist').innerHTML=all.map(c=>{const col=FCOL[famOf({t:c.t||[]})]||'#7d8597';return`<div class="bi tap" data-cv="${esc(c.id)}"><div class="th" style="background:${col}">${esc((c.cafe||'?')[0])}</div><div><h4>${esc(c.cafe)} · ${esc(c.drink)}</h4><div class="m">${esc([c.r,c.n,c.origin].filter(Boolean).join(' · '))}</div><div class="st">${esc(c.date||'')}</div></div><div class="ac"></div></div>`}).join('')||'<p class="empty">No café cups logged yet.</p>';
+$('#clist').innerHTML=yr.map(c=>{const col=FCOL[famOf({t:c.t||[]})]||'#7d8597';return`<div class="bi tap" data-cv="${esc(c.id)}"><div class="th" style="background:${col}">${esc((c.cafe||'?')[0])}</div><div><h4>${esc(c.cafe)} · ${esc(c.drink)}</h4><div class="m">${esc([c.r,c.n,c.origin].filter(Boolean).join(' · '))}</div><div class="st">${esc(c.date||'')}</div></div><div class="ac"></div></div>`}).join('')||`<p class="empty">No café cups in ${YEAR} yet.</p>`;
 const uniq=k=>[...new Set(all.map(c=>c[k]).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
 $('#cafelist').innerHTML=uniq('cafe');$('#drinklist').innerHTML=uniq('drink');$('#originlist').innerHTML=uniq('origin');
 if(!$('#cf').date.value)$('#cf').date.value=today()}
