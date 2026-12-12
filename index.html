@@ -883,22 +883,36 @@ return t.replace(/what you like/g,'what they like')
 .replace(/\b(scare|fuels|for|with|to) you\b/g,'$1 '+WHO)
 .replace(/\b[Yy]ou (\w+)/g,(m,v)=>WHO+' '+(PRES[v]?(v.endsWith('h')?v+'es':v+'s'):v))
 .replace(/\b[Yy]ou\b/g,WHO)}
-function tpWalk(root){if(isOwner()||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('#tab-s,#ed,#cv form,.owner,script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+function tpWalk(root){if(isOwner()||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest('#tab-s,#ed,#cv form,.owner,script,style,.love,.eggmsg,.egg')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
 const ns=[];while(w.nextNode())ns.push(w.currentNode);for(const n of ns){const v=tp(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}
-new MutationObserver(ms=>{if(isOwner())return;for(const m of ms){if(m.type==='characterData'){const v=tp(m.target.nodeValue);if(v!==m.target.nodeValue)m.target.nodeValue=v}else m.addedNodes.forEach(n=>n.nodeType===3?(n.nodeValue=tp(n.nodeValue)):tpWalk(n))}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+new MutationObserver(ms=>{if(isOwner())return;for(const m of ms){if(m.type==='characterData'){const v=tp(m.target.nodeValue);if(v!==m.target.nodeValue)m.target.nodeValue=v}else m.addedNodes.forEach(n=>{if(n.nodeType===3){if(!(n.parentElement&&n.parentElement.closest('.love,.eggmsg,.egg')))n.nodeValue=tp(n.nodeValue)}else tpWalk(n)})}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 
 /* Easter egg for L: tap the logo 5 times, enter 2205 (or type L2205 in Bags search) */
 function setClassic(on,fx){document.body.classList.toggle('classic',on);try{localStorage.setItem('fj_theme',on?'classic':'light')}catch(e){}
 const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=on?'#14112b':'#faf8f4';
 if(fx){const h=document.createElement('div');h.className='hearts';h.innerHTML=Array.from({length:22},(_,i)=>`<i style="left:${Math.random()*96}%;animation-delay:${(Math.random()*.8).toFixed(2)}s">${['☕','💛','✨','L'][i%4]}</i>`).join('');document.body.appendChild(h);setTimeout(()=>h.remove(),3400);
-toast(on?'Hi L. Coffee Wrapped colours are back.':'Back to the Finjan look')}}
+const m2=document.createElement('div');m2.className='eggmsg';m2.innerHTML=`<div>${on?'Hi L 💛<small>Coffee Wrapped colours are back.</small>':'Back to Finjan<small>The light look is on.</small>'}</div>`;
+document.body.appendChild(m2);const bye=()=>{m2.classList.add('out');setTimeout(()=>m2.remove(),350)};m2.onclick=bye;setTimeout(bye,2800)}}
 try{if(localStorage.getItem('fj_theme')==='classic')setClassic(true)}catch(e){}
 {let n=0,t=0;document.querySelector('.brand').addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;if(n<5)return;n=0;
 const w=document.createElement('div');w.className='egg';w.innerHTML='<div><b style="font-size:20px">Secret code</b><input inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Secret code"><button class="btn lime" style="width:100%">Open</button></div>';
 document.body.appendChild(w);const inp=w.querySelector('input');setTimeout(()=>inp.focus(),50);
-const go=()=>{const ok=inp.value.trim()==='2205';w.remove();if(ok)setClassic(!document.body.classList.contains('classic'),true);else toast('Nope ☕')};
+const go=()=>{const ok=inp.value.trim()==='2205';w.remove();if(!ok){toast('Nope ☕');return}if(document.body.classList.contains('classic'))setClassic(false,true);else askLove()};
 w.querySelector('button').onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});w.addEventListener('click',e=>{if(e.target===w)w.remove()})})}
-{const sr=document.querySelector('#bq');if(sr)sr.addEventListener('input',e=>{if(e.target.value.trim().toUpperCase()==='L2205'){e.target.value='';e.target.dispatchEvent(new Event('input'));setClassic(!document.body.classList.contains('classic'),true)}})}
+{const sr=document.querySelector('#bq');if(sr)sr.addEventListener('input',e=>{if(e.target.value.trim().toUpperCase()==='L2205'){e.target.value='';e.target.dispatchEvent(new Event('input'));e.target.blur();if(document.body.classList.contains('classic'))setClassic(false,true);else askLove()}})}
+function askLove(){const w=document.createElement('div');w.className='love';
+w.innerHTML='<div class="lv"><span class="lvk">L, to proceed</span><b>Say you love AAA</b><div class="lvb"><button class="yes">Yes 💛</button><button class="no">No</button></div></div>';
+document.body.appendChild(w);const no=w.querySelector('.no'),yes=w.querySelector('.yes');let n=0;
+const lines=['No','Nope','Try again','Are you sure?','Not an option','😤','Wrong button','Yes is right there'];
+const run=e=>{if(e){e.preventDefault();e.stopPropagation()}n++;const r=no.getBoundingClientRect(),W=innerWidth,H=innerHeight;
+if(no.parentElement!==w){w.appendChild(no);no.classList.add('fly')}
+let x,y;do{x=16+Math.random()*(W-r.width-32);y=60+Math.random()*(H-r.height-140)}while(Math.hypot(x-r.left,y-r.top)<120);
+no.style.left=x+'px';no.style.top=y+'px';no.textContent=lines[n%lines.length];no.style.transform=`scale(${Math.max(.55,1-n*.05)}) rotate(${(Math.random()*24-12).toFixed(0)}deg)`;
+yes.style.transform=`scale(${Math.min(1.6,1+n*.07)})`};
+no.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')run(e)});
+no.addEventListener('pointerdown',run);no.addEventListener('touchstart',run,{passive:false});no.addEventListener('click',run);no.addEventListener('focus',()=>run());
+w.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!no.classList.contains('fly'))return;const r=no.getBoundingClientRect();if(Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))<70)run()});
+yes.onclick=()=>{w.classList.add('out');setTimeout(()=>w.remove(),300);setClassic(true,true)}}
 async function boot(){tpWalk(document.body);applyOwner();fromHash();await load();refresh();fromHash();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 boot();
@@ -1121,6 +1135,21 @@ body.classic .bean{display:block!important}
 .egg{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(10,8,20,.55);backdrop-filter:blur(6px)}
 .egg div{background:#fff;color:#151412;border-radius:24px;padding:22px;width:min(300px,86vw);text-align:center;font-family:Inter,sans-serif}
 .egg input{width:100%;font:700 28px "JetBrains Mono",monospace;text-align:center;letter-spacing:.3em;border:1.5px solid #ddd;border-radius:14px;padding:10px;margin:12px 0}
+.love{position:fixed;inset:0;z-index:204;display:grid;place-items:center;background:rgba(10,8,20,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:fin .3s ease;touch-action:none}
+.love.out{opacity:0;transition:opacity .3s}
+.love .lv{background:rgba(255,255,255,.94);color:#151412;border-radius:28px;padding:24px 22px 20px;width:min(330px,86vw);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);animation:pop .45s cubic-bezier(.2,1.4,.4,1);font-family:Inter,sans-serif}
+.love .lvk{display:block;font:500 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#e2651b}
+.love b{display:block;font:800 30px/1.05 Inter,sans-serif;letter-spacing:-.04em;margin:8px 0 18px}
+.love .lvb{display:flex;gap:10px;justify-content:center;align-items:center;min-height:52px}
+.love button{white-space:nowrap;border:0;border-radius:999px;padding:14px 26px;font:700 17px Inter,sans-serif;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+.love .yes{background:#151412;color:#fff}.love .no{background:#ebe7df;color:#151412;-webkit-user-select:none;user-select:none}
+.love .no.fly{position:fixed;z-index:206;transition:left .28s cubic-bezier(.2,1.3,.4,1),top .28s cubic-bezier(.2,1.3,.4,1),transform .25s}
+.eggmsg{position:fixed;inset:0;z-index:205;display:grid;place-items:center;background:rgba(10,8,20,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:fin .35s ease}
+.eggmsg div{background:rgba(255,255,255,.92);color:#151412;border-radius:28px;padding:26px 30px;text-align:center;font:800 30px Inter,sans-serif;letter-spacing:-.03em;box-shadow:0 20px 60px rgba(0,0,0,.25);max-width:82vw;animation:pop .45s cubic-bezier(.2,1.4,.4,1)}
+.eggmsg small{display:block;font:500 16px Inter,sans-serif;letter-spacing:0;color:#5c574f;margin-top:6px}
+body.classic .eggmsg div{background:#d9f45a;color:#16123a;font-family:Fredoka,sans-serif;font-weight:700}body.classic .eggmsg small{color:#16123a;font-family:Manrope,sans-serif}
+.eggmsg.out{opacity:0;transition:opacity .35s}
+@keyframes fin{from{opacity:0}}@keyframes pop{from{transform:scale(.7);opacity:0}}
 .hearts{position:fixed;inset:0;pointer-events:none;z-index:210;overflow:hidden}.hearts i{position:absolute;bottom:-40px;font-style:normal;font-size:28px;animation:up 2.4s ease-in forwards}
 @keyframes up{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
 </style>
