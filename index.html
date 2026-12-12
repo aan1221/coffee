@@ -625,7 +625,7 @@ const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>r
 function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('image')),'image/jpeg',q);URL.revokeObjectURL(img.src)};img.onerror=()=>rej(new Error('Could not open that image'));img.src=URL.createObjectURL(file)})}
 async function gh(method,path,body){
 const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),method==='GET'?10000:30000);
-const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(CFG.owner)}/${encodeURIComponent(CFG.repo)}/${path}`,{signal:ac.signal,method,headers:{Authorization:'Bearer '+CFG.token,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(CFG.owner)}/${encodeURIComponent(CFG.repo)}${path?'/'+path:''}`,{signal:ac.signal,method,headers:{Authorization:'Bearer '+CFG.token,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
 clearTimeout(tm);
 if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw Object.assign(new Error(r.status+(m?': '+m:'')),{status:r.status})}
 return r.status===204?{}:r.json()}
