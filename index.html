@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14112b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Coffee">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Coffee Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Manrope:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14112b;--ink:#f6f1e7;--lime:#d9f45a;--mute:rgba(246,241,231,.72);--card:rgba(10,6,30,.38)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,system-ui,sans-serif;font-weight:700;line-height:1.02;margin:0;letter-spacing:-.01em}
+.mono{font-family:"Space Mono",ui-monospace,monospace}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;max-width:560px;margin:0 auto}
+.brand{font-family:Fredoka;font-weight:700;font-size:22px;color:#b9a7ff}
+.brand b{color:var(--lime)}
+.top a{color:var(--mute);font-size:14px}
+.bars{display:flex;gap:4px;max-width:560px;margin:0 auto;padding:0 16px 8px}
+.bars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+.bars i.on{background:var(--lime)}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;max-width:560px;margin:0 auto;scrollbar-width:none;border-radius:28px}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;min-height:min(820px,calc(100svh - 140px));padding:26px 22px 22px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
+.slide .k{font-size:14px;color:var(--mute)}
+.slide h2{font-size:clamp(38px,10vw,54px)}
+.big{font-family:Fredoka;font-weight:700;color:var(--lime);font-size:clamp(110px,32vw,170px);line-height:.9}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{background:var(--card);border-radius:22px;padding:16px 18px}
+.tile .mono{color:var(--lime);font-size:14px}
+.tile b{display:block;font-family:"Space Mono";font-size:clamp(26px,7vw,36px);margin-top:10px;line-height:1.1}
+.rows{display:flex;flex-direction:column;gap:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border-radius:22px;padding:15px 18px}
+.row .n{font-family:"Space Mono";font-weight:700;color:var(--lime);font-size:20px}
+.row h3{font-size:clamp(22px,6vw,28px)}
+.row .m{font-family:"Space Mono";font-size:14px;color:var(--ink);white-space:nowrap}
+.row small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.lede{font-size:clamp(18px,4.6vw,22px);color:var(--mute);line-height:1.35}
+.lede b{color:var(--ink)}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:8px}
+.nav button{background:var(--card);border:0;border-radius:18px;padding:14px 22px;min-height:48px;font-family:Fredoka;font-weight:600;font-size:20px}
+.nav button[disabled]{opacity:.3}
+.bean{position:absolute;right:-30px;top:-20px;width:150px;opacity:.18;pointer-events:none}
+.s1{background:#7cc6c6;color:#0f2a2c}.s1 .k,.s1 .lede{color:#1d4b4d}.s1 .tile{background:#2a5557;color:#f6f1e7}.s1 .big{color:#e3ff5a;text-shadow:0 2px 0 #2a5557}.s1 h2{color:#fbf6ea}.s1 .nav button{background:#2a5557;color:#fff}
+.s2{background:#e0582f}.s3{background:#94427a}.s4{background:#4a2a8c}.s5{background:#1f7a5a}.s6{background:#223074}.s7{background:#c23a4e}.s8{background:#16123a}
+</style>
+<div class="tab" id="tab-w">
+<header class="top"><div class="brand">coffee <b>wrapped</b></div><select class="yr" id="yr" aria-label="Year"></select></header>
+<div class="bars" id="bars"></div>
+<main class="deck" id="deck" tabindex="0" aria-label="Your coffee year, 8 slides">
+
+<section class="slide s1" aria-label="Slide 1 of 8">
+<svg class="bean" viewBox="0 0 100 140" aria-hidden="true"><ellipse cx="50" cy="70" rx="44" ry="64" fill="#0f2a2c"/><path d="M50 10c-18 30 18 70 0 120" stroke="#7cc6c6" stroke-width="7" fill="none"/></svg>
+<div class="k mono">01 / 08 · 2026</div>
+<h2>You brewed a lot.</h2>
+<div><div class="big" id="sBags"></div><div style="font-family:Fredoka;font-size:30px;color:#fbf6ea">bags finished</div></div>
+<div class="grid">
+<div class="tile"><span class="mono">Total weight</span><b id="sKg"></b></div>
+<div class="tile"><span class="mono">Est. cups</span><b id="sCups"></b></div>
+<div class="tile"><span class="mono">Roasters</span><b id="sRoast"></b></div>
+<div class="tile"><span class="mono">Origins</span><b id="sOrig"></b></div>
+</div>
+<p class="lede" id="sLine"></p>
+<div class="nav"><span></span><button data-go="1">Next ›</button></div>
+</section>
+
+<section class="slide s2" aria-label="Slide 2 of 8">
+<div class="k mono">02 / 08 · 2026</div>
+<h2>Your Top 5 Roasters</h2>
+<div class="rows" id="rRoast"></div>
+<p class="lede" id="lRoast"></p>
+<div class="nav"><button data-go="-1">‹ Prev</button><button data-go="1">Next ›</button></div>
+</section>
+
+<section class="slide s3" aria-label="Slide 3 of 8">
+<div class="k mono">03 / 08 · 2026</div>
+<h2>Your Top 5 Origins</h2>
+<div class="rows" id="rOrig"></div>
+<p class="lede" id="lOrig"></p>
+<div class="nav"><button data-go="-1">‹ Prev</button><button data-go="1">Next ›</button></div>
+</section>
+
+<section class="slide s4" aria-label="Slide 4 of 8">
+<div class="k mono">04 / 08 · 2026</div>
+<h2>Your Top 5 Varieties</h2>
+<div class="rows" id="rVar"></div>
+<p class="lede" id="lVar"></p>
+<div class="nav"><button data-go="-1">‹ Prev</button><button data-go="1">Next ›</button></div>
+</section>
+
+<style>
+.pbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.6em;gap:12px;align-items:center;font-family:Fredoka;font-size:21px}
+.pbar span:nth-child(2){height:30px;border-radius:12px;background:rgba(0,0,0,.25);overflow:hidden}
+.pbar em{display:block;height:100%;background:var(--lime);border-radius:12px}
+.pbar b{font-family:"Space Mono";font-size:16px;text-align:end}
+</style>
+<section class="slide s5" aria-label="Slide 5 of 8">
+<div class="k mono">05 / 08 · 2026</div>
+<h2>How you like it processed</h2>
+<div class="rows" id="rProc" style="gap:16px;margin-top:8px"></div>
+<p class="lede" id="lProc"></p>
+<div class="nav"><button data-go="-1">‹ Prev</button><button data-go="1">Next ›</button></div>
+</section>
+
+<style>
+.radar{width:100%;max-width:400px;margin:0 auto;display:block}
+.radar text{fill:#f6f1e7;font:600 13px Manrope,sans-serif}
+.radar .p{fill:var(--lime);font:700 12px "Space Mono",monospace}
+.notes{background:var(--card);border-radius:22px;padding:14px 18px}
+.notes div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.12);font-family:Fredoka;font-size:21px}
+.notes div:last-child{border:0}
+.notes b{font-family:"Space Mono";color:var(--lime);font-size:17px}
+</style>
+<section class="slide s6" aria-label="Slide 6 of 8">
+<div class="k mono">06 / 08 · 2026</div>
+<h2>Your Flavour Map.</h2>
+<p class="lede" style="margin:0"><span class="mono" style="color:var(--lime)" id="fTier"></span> · <span id="fLine"></span></p>
+<svg class="radar" id="radar" viewBox="-50 0 500 360" role="img" aria-label="Flavour map radar chart"></svg>
+<div class="k mono" style="text-align:center" id="fOther"></div>
+<div class="notes"><div class="mono" style="font-size:14px;color:var(--lime);border:0;padding-bottom:2px">Top cup notes</div><div id="fNotes" style="display:block;border:0;padding:0"></div></div>
+<div class="nav"><button data-go="-1">‹ Prev</button><button data-go="1">Next ›</button></div>
+</section>
+
+<section class="slide s7" aria-label="Slide 7 of 8">
+<div class="k mono">07 / 08 · 2026</div>
+<h2>The highlights reel</h2>
+<div class="grid" id="hl"></div>
+<p class="lede" id="lHl"></p>
+<div class="nav"><button data-go="-1">‹ Prev</button><button data-go="1">Next ›</button></div>
+</section>
+
+<style>
+.persona{font-size:clamp(46px,13vw,72px);color:var(--lime)}
+.cardwrap{display:flex;flex-direction:column;align-items:center;gap:12px}
+#card{width:min(100%,250px);aspect-ratio:9/16;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.cta{background:var(--lime);color:#16123a;border:0;border-radius:18px;padding:14px 24px;min-height:48px;font-family:Fredoka;font-weight:700;font-size:20px}
+.msg{font-size:14px;color:var(--mute);min-height:1.4em;text-align:center}
+</style>
+<section class="slide s8" aria-label="Slide 8 of 8">
+<div class="k mono">08 / 08 · 2026</div>
+<div class="k mono" style="color:var(--lime);margin-top:6px">Your coffee personality</div>
+<h2 class="persona" id="pName"></h2>
+<p class="lede" id="pLine" style="margin:0"></p>
+<div class="cardwrap"><canvas id="card" width="1080" height="1920" aria-label="Your 9:16 story card"></canvas>
+<button class="cta" id="dl">Save story card</button><div class="msg" id="dlMsg"></div></div>
+<div class="nav"><button data-go="-1">‹ Prev</button><button data-go="-7">Replay ↺</button></div>
+</section>
+</main>
+
+<style>
+.dk{max-width:560px;margin:48px auto 0;padding:0 16px}
+.dk h2{font-size:clamp(32px,8vw,44px)}
+.dk>p{color:var(--mute);margin:6px 0 10px}
+.dfl{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.dfl button{flex:none;background:#1e1940;border:2px solid transparent;border-radius:999px;padding:8px 14px;min-height:44px;font:600 14px Manrope,sans-serif;color:var(--ink)}
+.dfl button.on{border-color:var(--lime);color:var(--lime)}
+.stack{position:relative;height:min(520px,128vw);perspective:1200px;margin-top:6px;touch-action:pan-y;user-select:none}
+.cd{position:absolute;left:50%;top:10px;width:min(320px,80vw);aspect-ratio:5/7;margin-left:calc(min(320px,80vw)/-2);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .35s;cursor:grab;will-change:transform}
+.cd.drag{transition:none;cursor:grabbing}
+.cd .in{position:absolute;inset:0;transition:transform .18s ease-in}
+.cd.turning .in{transform:perspective(1200px) rotateY(90deg)}
+.cd .bc{display:none}.cd.flip .bc{display:flex}.cd.flip .fc{display:none}
+.fc,.bc{position:absolute;inset:0;border-radius:26px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:20px;display:flex;flex-direction:column;gap:8px}
+.bc{background:#211b4a;color:var(--ink)}
+.fc::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.35),transparent 45%);mix-blend-mode:soft-light;pointer-events:none}
+.cd.coe .fc::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,235,160,.55) 45%,rgba(160,255,240,.4) 52%,transparent 65%);background-size:250% 250%;animation:foil 3.5s linear infinite;mix-blend-mode:overlay;pointer-events:none}
+@keyframes foil{from{background-position:120% 0}to{background-position:-120% 0}}
+.fc .tp{display:flex;justify-content:space-between;font:700 13px "Space Mono",monospace}
+.fc .og{font:700 clamp(36px,10vw,48px)/1 Fredoka,sans-serif;margin-top:6px}
+.fc .pr{font:600 15px Manrope,sans-serif;opacity:.85}
+.fc .nm{margin-top:auto;background:rgba(251,246,234,.95);color:#1b1530;border-radius:18px;padding:14px 16px;position:relative;z-index:1}
+.nm small{display:block;font:700 12px "Space Mono",monospace;color:#5a5470}
+.nm b{display:block;font:700 24px/1.08 Fredoka,sans-serif;margin:3px 0 8px}
+.nt{display:flex;flex-wrap:wrap;gap:5px}
+.nt i{font-style:normal;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;color:#1b1530}
+.bc h4{margin:0;font:700 24px/1.1 Fredoka,sans-serif}
+.bc small{font:700 12px "Space Mono",monospace;color:var(--lime)}
+.bc dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:6px 0 0;font-size:15px}
+.bc dt{color:var(--mute)}.bc dd{margin:0}
+.bc .mt{margin-top:auto;font-size:14px;color:var(--mute)}
+.bc .mt button{display:block;margin-top:4px;background:#2c2560;border:0;border-radius:12px;padding:10px 12px;min-height:44px;width:100%;text-align:start;font:700 14px Manrope;color:var(--lime);cursor:pointer}
+.dctl{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:4px}
+.dctl button{background:#2c2560;border:0;border-radius:16px;min-width:56px;min-height:50px;padding:0 16px;font:600 18px Fredoka,sans-serif;color:var(--ink);cursor:pointer}
+.dctl span{font:700 15px "Space Mono",monospace;color:var(--lime);min-width:80px;text-align:center}
+.hint{text-align:center;font-size:13px;color:var(--mute);margin:8px 0 0}
+</style>
+<section class="dk" id="deck2" aria-label="Your coffee deck">
+<h2>Your coffee deck</h2>
+<p>One card for every coffee you tried. Swipe or drag to flick through, tap to flip for the details. Cup of Excellence cards are foil.</p>
+<div class="dfl" id="dfl"></div>
+<div class="stack" id="stack" tabindex="0" aria-live="polite"></div>
+<div class="dctl"><button id="dp" aria-label="Previous card">‹</button><span id="dn"></span><button id="dsh">Shuffle</button><button id="dnx" aria-label="Next card">›</button></div>
+<p class="hint">Tip: arrow keys work too, and space flips the card.</p>
+</section>
+<style>
+.wheelw{max-width:860px;margin:52px auto 0;padding:0 16px}
+.wheelw h2{font-size:clamp(32px,8vw,44px)}
+.wheelw>p{color:var(--mute);margin:6px 0 10px}
+#wheel{display:block;width:100%;max-width:640px;margin:0 auto;height:auto}
+#wheel path{cursor:pointer;transition:opacity .2s}
+#wheel text{pointer-events:none}
+#wheel{background:#fff;border-radius:28px}
+#wheel path{stroke:#fff;stroke-width:1.6}
+#wheel path.dim{opacity:.18}
+#wheel text.l1{font:700 9.5px Manrope,sans-serif;fill:#fff}
+#wheel text.l1.s{font-size:8px}
+#wheel text.l2{font:700 9px Manrope,sans-serif;fill:#fff}
+#wheel text.l3{font:600 8.5px Manrope,sans-serif}
+#wheel text.l3.on{font-weight:800;fill:#111}
+#wheel .mk{fill:#111}
+.wl{max-width:560px;margin:8px auto 0;text-align:center}
+.wl h3{font-size:24px}
+.wl p{color:var(--mute);margin:4px 0}
+.wl .who{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px}
+.wl .who button{background:#2c2560;border:0;border-radius:999px;padding:6px 12px;min-height:40px;font:600 13px Manrope;color:var(--ink);cursor:pointer}
+</style>
+<section class="wheelw" id="wheelw" aria-label="Your flavour wheel">
+<h2>Your flavour wheel</h2>
+<p>The classic three-ring coffee tasting wheel, lit up with your year. Flavours your coffees had are marked with a dot and how many times you tasted them. Tap any slice to see which coffees had it, then tap a coffee to jump to its card.</p>
+<svg id="wheel" viewBox="-305 -305 610 610" role="img" aria-label="Flavour wheel of your tasting notes"></svg>
+<div class="wl" id="wl"><h3>Tap a slice</h3><p>Dotted names are the flavours you tasted this year.</p></div>
+</section>
+</div>
+
+<style>
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;background:rgba(20,17,43,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.08);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabbar button{flex:1;max-width:140px;background:none;border:0;min-height:52px;font:700 13px Manrope,sans-serif;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabbar button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--lime)}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+.yr{background:#1e1940;color:var(--ink);border:0;border-radius:12px;font:700 16px "Space Mono",monospace;padding:8px 10px;min-height:44px}
+.pg{max-width:640px;margin:0 auto;padding:8px 16px 24px}
+.pg h2{font-size:clamp(30px,8vw,40px);margin:8px 0 4px}
+.pg>p{color:var(--mute);margin:4px 0 14px}
+.btn{background:#2c2560;border:0;border-radius:14px;padding:12px 16px;min-height:48px;font-weight:700;color:var(--ink)}
+.btn.lime{background:var(--lime);color:#16123a}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.25)}
+.btn.sm{min-height:40px;padding:8px 12px;font-size:14px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;gap:6px;overflow-x:auto;margin:12px 0}
+.seg button{flex:none;background:#1e1940;border:2px solid transparent;border-radius:999px;padding:8px 14px;min-height:44px;font:600 14px Manrope;color:var(--ink)}
+.seg button.on{border-color:var(--lime);color:var(--lime)}
+.srch{width:100%;font:16px Manrope;background:#1e1940;color:var(--ink);border:0;border-radius:12px;padding:12px;min-height:46px}
+.bl{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.bi{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:#1e1940;border-radius:16px;padding:10px 12px}
+.bi .th{width:56px;height:56px;border-radius:12px;background:#2c2560 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font:700 18px Fredoka;color:#16123a}
+.bi h4{margin:0;font:700 16px/1.2 Fredoka,sans-serif}
+.bi .m{font-size:13px;color:var(--mute);margin-top:2px}
+.bi .st{font:700 11px "Space Mono",monospace;color:var(--lime)}
+.bi .ac{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.stat div{background:#1e1940;border-radius:16px;padding:12px}
+.stat b{display:block;font:700 24px "Space Mono",monospace;color:var(--lime)}
+.stat span{font-size:12px;color:var(--mute)}
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.f .w{grid-column:1/-1}
+.f input,.f select,.f textarea{font:16px Manrope;background:#14112b;color:var(--ink);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:10px;min-height:44px}
+.card2{background:#1e1940;border-radius:20px;padding:16px;margin-top:12px}
+.card2 h3{font-size:20px;margin-bottom:8px}
+.note{font-size:13px;color:var(--mute);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--lime);color:#16123a;font-weight:700;padding:10px 16px;border-radius:999px;z-index:60;max-width:90vw;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+dialog.ed{border:0;border-radius:22px;background:#1e1940;color:var(--ink);width:min(560px,94vw);max-height:90vh;padding:18px}
+dialog.ed::backdrop{background:rgba(5,3,20,.72)}
+dialog.ed h3{font-size:24px;margin-bottom:10px}
+.ph{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:10px}
+.dact{display:flex;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}
+.queue{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.qi{display:flex;gap:10px;align-items:center;background:#2c2560;border-radius:14px;padding:8px 10px;font-size:14px}
+.qi img{width:44px;height:44px;object-fit:cover;border-radius:10px}
+.qi span{flex:1}
+.ro{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+</style>
+
+<section class="tab pg" id="tab-b" hidden aria-label="Bags">
+<h2>Bags</h2>
+<p>Every bag you've bought. Tap <b>Finished</b> when one runs out and it counts toward that year's Wrapped.</p>
+<div class="row2 owner">
+<label class="btn lime" for="snap" style="display:inline-flex;align-items:center">Scan bag photos</label>
+<input type="file" id="snap" accept="image/*" multiple hidden>
+<button class="btn" id="addb">Add by hand</button>
+</div>
+<p class="note owner">Adding old bags? Pick the year first: <select class="yr" id="bulkyr" aria-label="Year for scanned bags"></select></p>
+<div class="queue" id="queue"></div>
+<div class="seg" id="bseg"></div>
+<input class="srch" id="bq" type="search" placeholder="Search roaster, coffee, origin, note" aria-label="Search bags">
+<div class="bl" id="blist"></div>
+</section>
+
+<section class="tab pg" id="tab-c" hidden aria-label="Cafés">
+<h2>Café cups</h2>
+<p>Every cup you drank out.</p>
+<div class="stat" id="cstat"></div>
+<div class="card2 owner">
+<h3>Log a cup</h3>
+<form class="f" id="cf">
+<label>Café<input name="cafe" required list="cafelist" autocomplete="off"></label>
+<label>Drink<input name="drink" required list="drinklist" placeholder="V60, flat white…"></label>
+<label>Coffee origin<input name="origin" list="originlist" placeholder="Optional"></label>
+<label>Date<input name="date" type="date" required></label>
+<div class="w"><button class="btn lime" style="width:100%">Add cup</button></div>
+</form>
+<datalist id="cafelist"></datalist><datalist id="drinklist"></datalist><datalist id="originlist"></datalist>
+</div>
+<div class="bl" id="clist"></div>
+</section>
+
+<section class="tab pg" id="tab-s" hidden aria-label="Settings">
+<h2>Settings</h2>
+<p>Only you need these. Keys stay on this phone and are never shown on the website.</p>
+<div class="card2">
+<h3>GitHub (to save changes)</h3>
+<form class="f" id="sf">
+<label>Username<input name="owner" autocomplete="off" autocapitalize="off"></label>
+<label>Repository<input name="repo" autocomplete="off" autocapitalize="off"></label>
+<label class="w">Access token<input name="token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+<h3 class="w" style="margin-top:8px">Gemini (to scan labels)</h3>
+<label class="w">API key<input name="gkey" type="password" autocomplete="off" placeholder="From aistudio.google.com"></label>
+<label class="w">Model<input name="gmodel" autocomplete="off" autocapitalize="off"></label>
+<div class="w row2"><button class="btn lime">Save</button><button class="btn" type="button" id="test">Test connection</button><button class="btn ghost" type="button" id="logout">Forget keys</button></div>
+</form>
+<p class="note" id="sstat"></p>
+</div>
+<div class="card2">
+<h3>Backup</h3>
+<div class="row2"><button class="btn" id="exp">Download backup</button><label class="btn ghost" for="imp" style="display:inline-flex;align-items:center">Restore backup</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
+</div>
+</section>
+
+<nav class="tabbar" aria-label="Sections">
+<button data-t="w" class="on"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg>Wrapped</button>
+<button data-t="b"><svg viewBox="0 0 24 24"><path d="M7 3h10l1 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V7z"/><path d="M6 7h12"/><circle cx="12" cy="14" r="3"/></svg>Bags</button>
+<button data-t="c"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 01-5 5H9a5 5 0 01-5-5z"/><path d="M17 11h1a2.5 2.5 0 010 5h-1"/><path d="M8 3v3M12 3v3"/></svg>Cafés</button>
+<button data-t="s" class="owner-tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</button>
+</nav>
+
+<dialog class="ed" id="ed"><form id="ef" method="dialog">
+<h3 id="edT">Bag</h3>
+<img class="ph" id="edP" alt="" hidden>
+<div class="f">
+<label>Roaster<input name="r" required></label>
+<label>Coffee name<input name="n" required></label>
+<label>Origin<input name="o" placeholder="Country, or Blend"></label>
+<label>Process<input name="p" placeholder="Washed, Natural…"></label>
+<label class="w">Variety<input name="v"></label>
+<label class="w">Tasting notes, comma separated<input name="t"></label>
+<label>Weight (g)<input name="g" type="number" min="1" max="5000" inputmode="numeric"></label>
+<label>Cup of Excellence<select name="c"><option value="0">No</option><option value="1">Yes</option></select></label>
+<label>Status<select name="st"><option value="open">Open, still drinking</option><option value="finished">Finished</option></select></label>
+<label>Finished on<input name="fin" placeholder="2026-12-12 or just 2025"></label>
+</div>
+<div class="dact"><button type="button" class="btn ghost" id="edDel">Delete</button><span class="row2"><button type="button" class="btn ghost" id="edX">Cancel</button><button class="btn lime" id="edOk">Save</button></span></div>
+</form></dialog>
+
+
+
+
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let bags=[];
+
+const FAM=[
+['Berries',/berr|strawberr|raspberr|blueberr|currant/],
+['Cherry & red fruit',/cherr|red fruit|watermelon|red apple/],
+['Stone fruit',/peach|apricot|plum|prune/],
+['Tropical',/mango|papaya|kiwi|banana|coconut|passion|tropical|melon|cantaloupe|guava/],
+['Floral',/jasmin|lavender|floral|blossom|flower|hibiscus/],
+['Citrus & bright',/lemon|lime|orange|mandarin|grapefruit|citrus|zest|apple/],
+['Sweet & caramel',/caramel|honey|toffee|molasses|sugar|cotton|liquor|vanilla|turkish delight/],
+['Chocolate & nuts',/chocolate|cocoa|cacao|almond|hazelnut|pecan|nut/],
+['Grape & wine',/grape|raisin|fig|sangria|wine|liqueur/],
+['Tea & spice',/tea|cinnamon|spice|oolong/]];
+const fam=n=>{n=n.toLowerCase();for(const[f,re]of FAM)if(re.test(n))return f;return null};
+const procGroup=p=>{p=(p||'').toLowerCase();if(!p)return'Not listed';if(/infus/.test(p))return'Infused';if(/anaer|xo/.test(p))return'Anaerobic';if(/honey/.test(p))return'Honey';if(/natural/.test(p))return'Natural';if(/wash/.test(p))return'Washed';return p[0].toUpperCase()+p.slice(1)};
+const tally=(arr,key)=>{const m=new Map;for(const b of arr)for(const k of[].concat(key(b)).filter(Boolean)){const x=m.get(k)||{k,c:0,g:0};x.c++;x.g+=b.g/([].concat(key(b)).filter(Boolean).length);m.set(k,x)}return[...m.values()].sort((a,b)=>b.c-a.c||b.g-a.g)};
+const kg=g=>(g/1000).toFixed(2)+' kg';
+const varsOf=b=>(b.v||'').split(/,| & /).map(s=>s.trim().replace(/^Geisha$/i,'Gesha')).filter(Boolean);
+const PERS={
+'Berries':['Berry Jam Bandit','You chase jammy, purple cups and never apologise for it.'],
+'Cherry & red fruit':['Cherry Bomb Pilot','Red fruit is your love language. Every cup is a little explosion.'],
+'Stone fruit':['Orchard Raider','Peaches, apricots, plums. You raid the orchard one bag at a time.'],
+'Tropical':['Tropical Storm Chaser','Mango, papaya, banana. Your grinder smells like a beach bar.'],
+'Floral':['Jasmine Whisperer','You taste the flowers other people miss.'],
+'Citrus & bright':['Zest Racer','Acidity does not scare you. It fuels you.'],
+'Sweet & caramel':['Caramel Cloud Surfer','You ride sweet, syrupy cups all the way home.'],
+'Chocolate & nuts':['Cocoa Comfort Seeker','Rich, round and cosy. You know what you like.'],
+'Grape & wine':['Fig & Wine Wanderer','Raisins, grapes, figs. Your cups drink like dessert wine.'],
+'Tea & spice':['Spice Route Nomad','Black tea and cinnamon. You brew like a caravan trader.']};
+
+let S={};
+function compute(){
+const g=bags.reduce((s,b)=>s+(+b.g||0),0);
+const notes=tally(bags,b=>b.t.map(n=>n.trim().replace(/^Mixed berries$/i,'Berries')));
+const fams=tally(bags,b=>[...new Set(b.t.map(fam).filter(Boolean))]);
+const totF=fams.reduce((s,f)=>s+f.c,0)||1;
+const origins=tally(bags,b=>b.o&&b.o!=='Blend'?b.o:null);
+S={n:bags.length,g,cups:Math.round(g/15),roasters:tally(bags,b=>b.r),origins,vars:tally(bags,varsOf),procs:tally(bags,b=>procGroup(b.p)),notes,fams,totF,
+anaer:bags.filter(b=>/anaer|infus|xo/i.test(b.p||'')).length,coe:bags.filter(b=>+b.c).length,ksa:bags.filter(b=>b.o==='Saudi Arabia').length,
+gesha:bags.filter(b=>varsOf(b).includes('Gesha')).length,yemen:bags.filter(b=>b.o==='Yemen').length};
+S.top=fams[0]?fams[0].k:'Sweet & caramel';S.pers=PERS[S.top];
+}
+
+function rows(el,list,fmt){$(el).innerHTML=list.slice(0,5).map((x,i)=>`<div class="row"><span class="n">0${i+1}</span><h3>${esc(x.k)}</h3><span class="m">${x.c}× · ${kg(x.g)}</span></div>`).join('')||'<p class="lede">Nothing yet.</p>'}
+
+function radar(){
+const svg=$('#radar'),top=S.fams.slice(0,6),cx=200,cy=180,R=110,N=Math.max(top.length,3);
+const max=Math.max(...top.map(f=>f.c),1);
+const pt=(i,r)=>[cx+r*Math.sin(2*Math.PI*i/N),cy-r*Math.cos(2*Math.PI*i/N)];
+let h='';
+for(const k of[1,.66,.33])h+=`<polygon points="${[...Array(N)].map((_,i)=>pt(i,R*k).join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,.18)"/>`;
+for(let i=0;i<N;i++)h+=`<line x1="${cx}" y1="${cy}" x2="${pt(i,R)[0]}" y2="${pt(i,R)[1]}" stroke="rgba(255,255,255,.12)"/>`;
+const poly=top.map((f,i)=>pt(i,R*(.2+.8*f.c/max)));
+h+=`<polygon points="${poly.map(p=>p.join(',')).join(' ')}" fill="rgba(217,244,90,.28)" stroke="#d9f45a" stroke-width="3" stroke-linejoin="round"/>`;
+h+=poly.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#d9f45a" stroke="#223074" stroke-width="2"/>`).join('');
+top.forEach((f,i)=>{const[x,y]=pt(i,R+34);const a=x<cx-10?'end':x>cx+10?'start':'middle';h+=`<text x="${x}" y="${y-4}" text-anchor="${a}">${esc(f.k)}</text><text class="p" x="${x}" y="${y+12}" text-anchor="${a}">${Math.round(100*f.c/S.totF)}%</text>`});
+svg.innerHTML=h;
+const rest=S.fams.slice(6);$('#fOther').textContent=rest.length?`+ ${rest.length} others · ${Math.round(100*rest.reduce((s,f)=>s+f.c,0)/S.totF)}%`:'';
+}
+
+function render(){
+compute();
+$('#sBags').textContent=S.n;$('#sKg').textContent=kg(S.g);$('#sCups').textContent='~'+S.cups;$('#sRoast').textContent=S.roasters.length;$('#sOrig').textContent=S.origins.length;
+const o1=S.origins[0];
+$('#sLine').innerHTML=o1?`You crushed <b>${S.n} bags</b> of coffee, with <b>${esc(o1.k)}</b> claiming your heart ${o1.c} times.`:'';
+rows('#rRoast',S.roasters);rows('#rOrig',S.origins);rows('#rVar',S.vars);
+const r1=S.roasters[0];$('#lRoast').innerHTML=r1?`<b>${esc(r1.k)}</b> was your go-to, but you spread the love across <b>${S.roasters.length} roasters</b>.`:'';
+$('#lOrig').innerHTML=`Coffee from <b>${S.origins.length} countries</b>${S.ksa?`, including <b>${S.ksa}</b> grown right here in Saudi`:''}.`;
+$('#lVar').innerHTML=S.gesha?`<b>${S.gesha} Gesha${S.gesha>1?'s':''}</b> this year. Fancy.`:'';
+const pm=Math.max(...S.procs.map(p=>p.c),1);
+$('#rProc').innerHTML=S.procs.map(p=>`<div class="pbar"><span>${esc(p.k)}</span><span><em style="width:${100*p.c/pm}%"></em></span><b>${p.c}×</b></div>`).join('');
+$('#lProc').innerHTML=`<b>${Math.round(100*S.anaer/Math.max(S.n,1))}%</b> of your bags were anaerobic, infused or experimental. You like it funky.`;
+const visited=S.fams.length;
+$('#fTier').textContent=visited>=8?'The Explorer':visited>=5?'The Wanderer':'The Loyalist';
+$('#fLine').textContent=`You visited ${visited} of ${FAM.length} flavour families.`;
+radar();
+$('#fNotes').innerHTML=S.notes.slice(0,4).map(x=>`<div><span>${esc(x.k)}</span><b>${x.c}×</b></div>`).join('');
+const H=[['Award winners',S.coe,'Cup of Excellence'],['Saudi grown',S.ksa,'Jazan and local lots'],['Café cups',(DB.cafes||[]).filter(c=>String(c.date).startsWith(YEAR)).length,'Logged in the Cafés tab'],['Gesha',S.gesha,'The fancy stuff']];
+$('#hl').innerHTML=H.map(h=>`<div class="tile"><span class="mono">${h[0]}</span><b>${h[1]}</b><small style="color:var(--mute);font-size:13px">${h[2]}</small></div>`).join('');
+const sm=[...bags].sort((a,b)=>a.g-b.g)[0];
+$('#lHl').innerHTML=sm?`Smallest bag: <b>${esc(sm.r)} ${esc(sm.n)}</b> at ${sm.g} g. Gone in a week, probably.`:'';
+$('#pName').textContent=S.pers[0];$('#pLine').textContent=S.pers[1];shelfUpdate();
+drawCard();
+}
+
+
+/* story card */
+const cv=$('#card');
+function wrapText(x,t,X,Y,maxW,lh){const w=t.split(' ');let line='',y=Y;for(const s of w){const tt=line?line+' '+s:s;if(x.measureText(tt).width>maxW&&line){x.fillText(line,X,y);line=s;y+=lh}else line=tt}x.fillText(line,X,y);return y}
+function rr(x,X,Y,W,H,r,f){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,r):x.rect(X,Y,W,H);x.fillStyle=f;x.fill()}
+function drawCard(){if(!S.pers)return;
+const x=cv.getContext('2d');const L='#d9f45a',I='#f6f1e7';
+x.fillStyle='#16123a';x.fillRect(0,0,1080,1920);
+x.fillStyle='#4a2a8c';x.beginPath();x.arc(980,160,300,0,7);x.fill();
+x.fillStyle='#223074';x.beginPath();x.arc(60,1820,260,0,7);x.fill();
+x.fillStyle='#b9a7ff';x.font='700 54px Fredoka';x.fillText('coffee wrapped '+YEAR,80,150);
+x.fillStyle=L;x.font='700 230px Fredoka';x.fillText(S.n,70,420);
+x.fillStyle=I;x.font='600 64px Fredoka';x.fillText('bags finished',80,500);
+x.fillStyle=L;x.font='700 34px "Space Mono"';x.fillText('MY COFFEE PERSONALITY',80,620);
+x.fillStyle=I;x.font='700 96px Fredoka';const yy=wrapText(x,S.pers[0],80,720,920,100);
+x.fillStyle='rgba(246,241,231,.75)';x.font='600 40px Manrope';const y2=wrapText(x,S.pers[1],80,yy+70,920,54);
+const T=[['WEIGHT',kg(S.g)],['EST. CUPS','~'+S.cups],['ROASTERS',S.roasters.length],['ORIGINS',S.origins.length]];
+let Y=y2+56;T.forEach((t,i)=>{const X=80+(i%2)*470,YY=Y+Math.floor(i/2)*200;rr(x,X,YY,450,180,36,'#2c2560');x.fillStyle=L;x.font='700 30px "Space Mono"';x.fillText(t[0],X+36,YY+62);x.fillStyle=I;x.font='700 64px "Space Mono"';x.fillText(String(t[1]),X+36,YY+142)});
+Y+=410;
+const R=[['#1 ROASTER',S.roasters[0]?.k],['#1 ORIGIN',S.origins[0]?.k],['#1 NOTE',S.notes[0]?.k]];
+R.forEach((t,i)=>{const YY=Y+i*140;rr(x,80,YY,920,124,36,i%2?'#4a2a8c':'#3a2a7a');x.fillStyle=L;x.font='700 28px "Space Mono"';x.fillText(t[0],120,YY+52);x.fillStyle=I;x.font='700 50px Fredoka';x.fillText(String(t[1]||'-'),120,YY+108)});
+}
+document.fonts&&document.fonts.ready.then(drawCard);
+
+/* deck nav */
+const deck=$('#deck'),slides=[...deck.querySelectorAll('.slide')],bars=$('#bars');
+bars.innerHTML=slides.map(()=>'<i></i>').join('');
+const cur=()=>Math.round(deck.scrollLeft/deck.clientWidth);
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'})};
+const mark=()=>{const c=cur();[...bars.children].forEach((b,i)=>b.classList.toggle('on',i<=c))};
+deck.addEventListener('scroll',()=>requestAnimationFrame(mark));mark();
+deck.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(cur()+ +b.dataset.go)});
+deck.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur()+1);if(e.key==='ArrowLeft')go(cur()-1)});
+
+
+$('#dl').addEventListener('click',()=>{cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='coffee-wrapped-'+YEAR+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('#dlMsg').textContent='Saved. On iPhone, long-press the card to save it to Photos.'},'image/png')});
+
+
+/* coffee deck */
+const FCOL={'Berries':'#7b4fd6','Cherry & red fruit':'#d8344c','Stone fruit':'#f0864a','Tropical':'#f5b928','Floral':'#ee8fbf','Citrus & bright':'#e9df3c','Sweet & caramel':'#d39a5c','Chocolate & nuts':'#7a4a35','Grape & wine':'#8e2f66','Tea & spice':'#3f9a6c'};
+const famsOf=b=>[...new Set(b.t.map(fam).filter(Boolean))];
+const famOf=b=>{const c={};for(const n of b.t){const f=fam(n);if(f)c[f]=(c[f]||0)+1}let best=null,m=0;for(const k in c)if(c[k]>m){m=c[k];best=k}return best};
+const lum=h=>{const n=parseInt(h.slice(1),16);return(.299*(n>>16)+.587*(n>>8&255)+.114*(n&255))/255};
+const PAT={Natural:'radial-gradient(circle at 30% 30%,rgba(255,255,255,.18) 0 8px,transparent 9px) 0 0/30px 30px',Washed:'repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0 4px,transparent 4px 18px)',Anaerobic:'repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 6px,transparent 6px 22px)',Honey:'repeating-radial-gradient(circle at 0 0,rgba(255,255,255,.13) 0 5px,transparent 5px 20px)',Infused:'repeating-radial-gradient(circle at 50% 20%,rgba(255,255,255,.13) 0 4px,transparent 4px 22px)'};
+function sim(b){let best=null,sc=0;const a=famsOf(b);for(const o of bags){if(o===b||(o.r===b.r&&o.n===b.n))continue;const c=famsOf(o);const s=a.filter(f=>c.includes(f)).length+(o.o===b.o?.5:0)+(procGroup(o.p)===procGroup(b.p)?.5:0);if(s>sc){sc=s;best=o}}return best}
+const reduceM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let dF='All',order=[],pos=0;
+function cardHTML(i,depth){const b=bags[i],col=FCOL[famOf(b)]||'#7d8597',ink=lum(col)>.6?'#1b1530':'#fbf6ea',pg=procGroup(b.p),s=sim(b);
+const tf=`translateY(${depth*22}px) scale(${1-depth*.05}) rotate(${depth%2?2:-2}deg)`;
+return `<div class="cd${+b.c?' coe':''}" data-i="${i}" data-d="${depth}" style="transform:${tf};z-index:${10-depth};opacity:${depth>2?0:1}"><div class="in">
+<div class="fc" style="background:${PAT[pg]||PAT.Infused},${col};color:${ink}">
+<div class="tp"><span>#${String(i+1).padStart(2,'0')}</span><span>${+b.c?'CUP OF EXCELLENCE':esc(pg.toUpperCase())}</span></div>
+<div class="og">${esc(b.o||'Blend')}</div><div class="pr">${esc([b.p,b.v].filter(Boolean).join(' · ')||'')}</div>
+<div class="nm"><small>${esc(b.r)}</small><b>${esc(b.n)}</b><div class="nt">${b.t.slice(0,5).map(t=>`<i style="background:${FCOL[fam(t)]?FCOL[fam(t)]+'55':'#e6e0f2'}">${esc(t)}</i>`).join('')||'<i style="background:#e6e0f2">No notes listed</i>'}</div></div></div>
+<div class="bc"><small>#${String(i+1).padStart(2,'0')} · ${esc(b.r)}</small><h4>${esc(b.n)}</h4><dl>
+<dt>Origin</dt><dd>${esc(b.o||'Not listed')}</dd><dt>Process</dt><dd>${esc(b.p||'Not listed')}</dd><dt>Variety</dt><dd>${esc(b.v||'Not listed')}</dd><dt>Bag</dt><dd>${+b.e?'~':''}${esc(b.g)} g</dd><dt>Flavour</dt><dd>${esc(famsOf(b).join(', ')||'Not listed')}</dd><dt>Notes</dt><dd>${esc(b.t.join(', ')||'Not listed')}</dd></dl>
+${s?`<div class="mt">Closest match in your year<button data-j="${bags.indexOf(s)}">${esc(s.r)} · ${esc(s.n)} ›</button></div>`:''}</div></div></div>`}
+function renderDeck(){
+if(!order.length){$('#stack').innerHTML='<p class="hint">No coffees in this filter.</p>';$('#dn').textContent='0 / 0';return}
+pos=(pos+order.length)%order.length;
+const show=[0,1,2,3].map(d=>order[(pos+d)%order.length]).slice(0,Math.min(4,order.length));
+$('#stack').innerHTML=show.map((i,d)=>cardHTML(i,d)).reverse().join('');
+$('#dn').textContent=(pos+1)+' / '+order.length;bindTop()}
+function setFilter(f){dF=f;order=bags.map((b,i)=>i).filter(i=>dF==='All'||famsOf(bags[i]).includes(dF));pos=0;
+const fams=FAM.map(x=>x[0]).filter(f=>bags.some(b=>famsOf(b).includes(f)));
+$('#dfl').innerHTML=['All',...fams].map(f=>`<button data-f="${esc(f)}" class="${f===dF?'on':''}">${esc(f==='All'?'All '+bags.length:f)}</button>`).join('');renderDeck()}
+function fly(dir){const top=$('#stack .cd[data-d="0"]');if(!top||order.length<2){return}
+if(reduceM){pos+=dir;renderDeck();return}
+top.classList.remove('drag');top.style.transform=`translateX(${dir*-130}%) rotate(${dir*-18}deg)`;top.style.opacity='0';
+setTimeout(()=>{pos+=dir;renderDeck()},260)}
+function bindTop(){const top=$('#stack .cd[data-d="0"]');if(!top)return;let sx=0,sy=0,dx=0,down=false,moved=false;
+top.addEventListener('pointerdown',e=>{if(e.target.closest('.mt button'))return;down=true;moved=false;sx=e.clientX;sy=e.clientY;dx=0;top.setPointerCapture(e.pointerId)});
+top.addEventListener('pointermove',e=>{const r=top.getBoundingClientRect();top.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');top.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+if(!down){if(!reduceM&&e.pointerType==='mouse'&&!top.classList.contains('flip')){const rx=((e.clientY-r.top)/r.height-.5)*-10,ry=((e.clientX-r.left)/r.width-.5)*12;top.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`}return}
+dx=e.clientX-sx;if(Math.abs(dx)>6)moved=true;if(moved){top.classList.add('drag');top.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`}});
+const end=()=>{if(!down)return;down=false;top.classList.remove('drag');
+if(moved&&Math.abs(dx)>80)fly(dx<0?1:-1);else if(moved)top.style.transform='';else flipCard(top)};
+top.addEventListener('pointerup',end);top.addEventListener('pointercancel',()=>{down=false;top.style.transform=''});
+top.addEventListener('pointerleave',()=>{if(!down&&!top.classList.contains('drag'))top.style.transform=''});
+top.querySelector('.mt button')?.addEventListener('click',e=>{e.stopPropagation();jump(+e.currentTarget.dataset.j)})}
+function flipCard(c){if(!c)return;if(reduceM){c.classList.toggle('flip');return}c.style.transform='';c.classList.add('turning');setTimeout(()=>{c.classList.toggle('flip');c.classList.remove('turning')},180)}
+function jump(i){if(dF!=='All')setFilter('All');pos=order.indexOf(i);renderDeck()}
+function shelfUpdate(){setFilter(dF==='All'||bags.some(b=>famsOf(b).includes(dF))?dF:'All');drawWheel()}
+$('#dfl').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)setFilter(b.dataset.f)});
+$('#dp').addEventListener('click',()=>fly(-1));$('#dnx').addEventListener('click',()=>fly(1));
+$('#dsh').addEventListener('click',()=>{for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}pos=0;renderDeck()});
+let wsel=null;
+const TAX=[
+['Fruity','#da1d23',[['Berry',['Blackberry','Raspberry','Blueberry','Strawberry']],['Dried fruit',['Raisin','Prune']],['Other fruit',['Coconut','Cherry','Pomegranate','Pineapple','Grape','Apple','Peach','Pear']],['Citrus fruit',['Grapefruit','Orange','Lemon','Lime']]]],
+['Sour/Fermented','#ebb40f',[['Sour',['Sour aromatics','Acetic acid','Butyric acid','Isovaleric acid','Citric acid','Malic acid']],['Alcohol/Fermented',['Winey','Whiskey','Fermented','Overripe']]]],
+['Green/Vegetative','#187a2f',[['Olive oil',[]],['Raw',[]],['Green/Vegetative',['Under-ripe','Peapod','Fresh','Dark green','Vegetative','Hay-like','Herb-like']],['Beany',[]]]],
+['Other','#0aa3b5',[['Papery/Musty',['Stale','Cardboard','Papery','Woody','Moldy/Damp','Musty/Dusty','Musty/Earthy','Animalic','Meaty/Brothy','Phenolic']],['Chemical',['Bitter','Salty','Medicinal','Petroleum','Skunky','Rubber']]]],
+['Roasted','#c94930',[['Pipe tobacco',[]],['Tobacco',[]],['Burnt',['Acrid','Ashy','Smoky','Brown, roast']],['Cereal',['Grain','Malt']]]],
+['Spices','#ad213e',[['Pungent',[]],['Pepper',[]],['Brown spice',['Anise','Nutmeg','Cinnamon','Clove']]]],
+['Nutty/Cocoa','#a87b64',[['Nutty',['Peanuts','Hazelnut','Almond']],['Cocoa',['Chocolate','Dark chocolate']]]],
+['Sweet','#e65832',[['Brown sugar',['Molasses','Maple syrup','Caramelized','Honey']],['Vanilla',[]],['Vanillin',[]],['Overall sweet',[]],['Sweet aromatics',[]]]],
+['Floral','#da0d68',[['Black tea',[]],['Floral',['Chamomile','Rose','Jasmine']]]]];
+const MAP=[[/blackberr/,'Blackberry'],[/raspberr/,'Raspberry'],[/blueberr/,'Blueberry'],[/strawberr/,'Strawberry'],[/berr|currant/,'Berry'],[/raisin/,'Raisin'],[/prune/,'Prune'],[/plum|fig/,'Dried fruit'],[/coconut/,'Coconut'],[/cherr/,'Cherry'],[/pomegranate/,'Pomegranate'],[/pineapple/,'Pineapple'],[/grapefruit/,'Grapefruit'],[/grape/,'Grape'],[/apple/,'Apple'],[/peach|nectarine|apricot/,'Peach'],[/pear/,'Pear'],[/mango|papaya|kiwi|banana(?! liq)|passion|tropical|melon|cantaloupe|guava|red fruit|fruity/,'Other fruit'],[/orange|mandarin/,'Orange'],[/lemon/,'Lemon'],[/lime/,'Lime'],[/zest|citrus/,'Citrus fruit'],[/sangria|wine|liqueur|liquor/,'Winey'],[/molasses/,'Molasses'],[/maple/,'Maple syrup'],[/caramel|toffee/,'Caramelized'],[/honey/,'Honey'],[/brown sugar/,'Brown sugar'],[/vanilla/,'Vanilla'],[/white chocolate/,'Chocolate'],[/dark choc|bitter choc|baker/,'Dark chocolate'],[/chocolate/,'Chocolate'],[/cocoa|cacao/,'Cocoa'],[/almond/,'Almond'],[/hazelnut/,'Hazelnut'],[/peanut/,'Peanuts'],[/nut|pecan/,'Nutty'],[/cinnamon/,'Cinnamon'],[/clove/,'Clove'],[/nutmeg/,'Nutmeg'],[/anise/,'Anise'],[/tea/,'Black tea'],[/jasmin/,'Jasmine'],[/rose/,'Rose'],[/chamomile/,'Chamomile'],[/floral|blossom|lavender|hibiscus|flower/,'Floral'],[/sweet|cotton|candy|turkish delight/,'Overall sweet']];
+const node=t=>{t=t.toLowerCase();for(const[re,n]of MAP)if(re.test(t))return n;return null};
+function tree(){const nodes=[];let leaves=0;
+for(const[n1,c,kids]of TAX){const k1={n:n1,c,lvl:1,kids:[],names:[n1]};
+for(const[n2,lv]of kids){const k2={n:n2,c,lvl:2,kids:[],names:[n2],p:k1};
+for(const n3 of lv){const k3={n:n3,c,lvl:3,names:[n3],p:k2,w:1};k2.kids.push(k3);leaves++}
+k2.w=Math.max(1,lv.length);if(!lv.length)leaves++;k1.kids.push(k2)}
+k1.w=k1.kids.reduce((s,k)=>s+k.w,0);nodes.push(k1)}
+return{nodes,leaves}}
+const T=tree();
+function hits(k){const all=new Set([k.n]);(function walk(x){for(const y of x.kids||[]){all.add(y.n);walk(y)}})(k);
+return bags.map((b,i)=>({b,i})).filter(({b})=>b.t.some(t=>all.has(node(t))))}
+function own(n){let c=0;for(const b of bags)for(const t of b.t)if(node(t)===n)c++;return c}
+function shade(hex,k){const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,m=v=>Math.round(v+(255-v)*k);return`rgb(${m(r)},${m(g)},${m(b)})`}
+function arc(r0,r1,a0,a1){const p=(r,a)=>[(r*Math.sin(a)).toFixed(2),(-r*Math.cos(a)).toFixed(2)],l=a1-a0>Math.PI?1:0;
+const[x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);return`M${x0} ${y0}A${r1} ${r1} 0 ${l} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${l} 0 ${x3} ${y3}Z`}
+function lbl(r,m,txt,cls,out){const x=r*Math.sin(m),y=-r*Math.cos(m);let rot=m*180/Math.PI-90,anc=out?'start':'middle';if(rot>90){rot-=180;if(out)anc='end'}
+return`<text class="${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anc}" dominant-baseline="middle" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})">${esc(txt)}</text>`}
+const R=[62,135,198,214];
+function drawWheel(){const per=2*Math.PI/T.leaves;let a=0,h='',lit=0,total=0;
+const sel=wsel;const inSel=k=>!sel||k===sel||(k.p===sel)||(k.p&&k.p.p===sel)||(sel.p===k)||(sel.p&&sel.p.p===k);
+for(const k1 of T.nodes){const a1=a+k1.w*per,c1=hits(k1).length;
+h+=`<path d="${arc(R[0],R[1],a,a1)}" fill="${k1.c}" class="${inSel(k1)?'':'dim'}" data-k="${esc(k1.n)}"><title>${esc(k1.n)}</title></path>`;
+h+=lbl((R[0]+R[1])/2+4,(a+a1)/2,k1.n,k1.n.length>11?'l1 s':'l1');
+let b0=a;for(const k2 of k1.kids){const b1=b0+k2.w*per,c2=hits(k2).length;
+h+=`<path d="${arc(R[1]+2,R[2],b0,b1)}" fill="${shade(k1.c,.22)}" class="${inSel(k2)?'':'dim'}" data-k="${esc(k2.n)}"><title>${esc(k2.n)}</title></path>`;
+h+=lbl((R[1]+R[2])/2,(b0+b1)/2,k2.n.length>16?k2.n.slice(0,15)+'…':k2.n,'l2');
+if(!k2.kids.length){total++;if(own(k2.n))lit++}
+let c0=b0;for(const k3 of k2.kids){const c1x=c0+per,n=own(k3.n);total++;if(n)lit++;
+h+=`<path d="${arc(R[2]+2,R[3],c0,c1x)}" fill="${shade(k1.c,.08+((k3.n.length*7)%5)*.07)}" class="${inSel(k3)?'':'dim'}" data-k="${esc(k3.n)}"><title>${esc(k3.n)}${n?' · '+n+'×':''}</title></path>`;
+h+=lbl(R[3]+6,(c0+c1x)/2,(n?'● ':'')+k3.n+(n?' '+n+'×':''),'l3'+(n?' on':''),true).replace('<text ','<text style="fill:'+(n?'#111':shade(k1.c,0).replace('rgb','rgb'))+'" ');c0=c1x}
+for(const k2b of[k2])if(!k2b.kids.length&&own(k2b.n)){}
+b0=b1}a=a1}
+h+=`<circle r="${R[0]-2}" fill="#fff"/><text y="-6" text-anchor="middle" style="fill:#111;font:700 28px Fredoka,sans-serif">${lit}/${total}</text><text y="14" text-anchor="middle" style="fill:#555;font:600 11px Manrope,sans-serif">flavours tasted</text>`;
+$('#wheel').innerHTML=h}
+const findK=n=>{let f=null;(function w(xs){for(const x of xs){if(x.n===n&&!f)f=x;if(x.kids)w(x.kids)}})(T.nodes);return f};
+$('#wheel').addEventListener('click',e=>{const p=e.target.closest('path[data-k]');if(!p)return;const k=findK(p.dataset.k);
+wsel=wsel===k?null:k;drawWheel();
+if(!wsel){$('#wl').innerHTML='<h3>Tap a slice</h3><p>Dotted names are the flavours you tasted this year.</p>';return}
+const hit=hits(wsel),path=[wsel.p&&wsel.p.p,wsel.p,wsel].filter(Boolean).map(x=>x.n).join(' › ');
+$('#wl').innerHTML=`<h3>${esc(wsel.n)}</h3><p>${esc(path)}</p><p>${hit.length?hit.length+(hit.length===1?' coffee':' coffees')+' had this':'Not tasted this year. Something to look for next year.'}</p><div class="who">${hit.map(({b,i})=>`<button data-i="${i}">${esc(b.r)} · ${esc(b.n)}</button>`).join('')}</div>`});
+$('#wl').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){jump(+b.dataset.i);$('#deck2').scrollIntoView({behavior:'smooth'})}});
+$('#stack').addEventListener('keydown',e=>{if(e.key==='ArrowRight'){fly(1)}else if(e.key==='ArrowLeft'){fly(-1)}else if(e.key===' '||e.key==='Enter'){e.preventDefault();flipCard($('#stack .cd[data-d="0"]'))}});
+
+
+/* ===== app: data, GitHub, Gemini, tabs ===== */
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const LSS=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const onPages=location.hostname.endsWith('.github.io');
+const CFG={get owner(){return LS('cw_owner')||(onPages?location.hostname.split('.')[0]:'')},
+get repo(){return LS('cw_repo')||(onPages?(location.pathname.split('/').filter(Boolean)[0]||location.hostname):'')},
+get token(){return LS('cw_token')||''},get gkey(){return LS('cw_gkey')||''},get gmodel(){return LS('cw_gmodel')||'gemini-flash-latest'}};
+const isOwner=()=>!!CFG.token;
+let DB={bags:[],cafes:[]},SHA=null,YEAR=String(new Date().getFullYear());
+const LOCALPH={};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const yearOf=b=>b.status==='finished'?String(b.fin||'').slice(0,4):'';
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+const enc=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(x)};
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+const blobB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);c.toBlob(b=>b?res(b):rej(new Error('image')),'image/jpeg',q);URL.revokeObjectURL(img.src)};img.onerror=()=>rej(new Error('Could not open that image'));img.src=URL.createObjectURL(file)})}
+async function gh(method,path,body){
+const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),method==='GET'?10000:30000);
+const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(CFG.owner)}/${encodeURIComponent(CFG.repo)}/${path}`,{signal:ac.signal,method,headers:{Authorization:'Bearer '+CFG.token,Accept:'application/vnd.github+json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+clearTimeout(tm);
+if(!r.ok){let m='';try{m=(await r.json()).message}catch(e){}throw Object.assign(new Error(r.status+(m?': '+m:'')),{status:r.status})}
+return r.status===204?{}:r.json()}
+function cache(){LSS('cw_cache',JSON.stringify(DB))}
+async function load(){
+if(isOwner()){try{const r=await gh('GET','contents/data.json');SHA=r.sha;DB=JSON.parse(dec(r.content));cache();return}catch(e){if(e.status!==404)toast('GitHub: '+e.message)}}
+try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;DB=await r.json()}
+catch(e){try{DB=JSON.parse(LS('cw_cache'))||DB}catch(_){}}
+DB.bags=DB.bags||[];DB.cafes=DB.cafes||[]}
+let saveQ=Promise.resolve();
+function save(msg){cache();if(!isOwner()){toast('Add your GitHub token in Settings to save');return saveQ}
+saveQ=saveQ.then(async()=>{const put=async()=>{const body={message:msg,content:enc(JSON.stringify(DB,null,1))};if(SHA)body.sha=SHA;const r=await gh('PUT','contents/data.json',body);SHA=r.content.sha};
+try{await put();toast('Saved')}catch(e){if(e.status===409||e.status===422){try{const c=await gh('GET','contents/data.json');SHA=c.sha;await put();toast('Saved')}catch(e2){toast('Not saved: '+e2.message)}}else toast('Not saved: '+e.message)}});return saveQ}
+async function putPhoto(id,blob){const p='photos/'+id+'.jpg';await gh('PUT','contents/'+p,{message:'Photo '+id,content:await blobB64(blob)});return p}
+const PROMPT=`You read specialty coffee bag labels, in Arabic and English. List every distinct coffee visible in this photo. Reply with ONLY a JSON array of objects with these keys: roaster (English name of the roastery), name (coffee or lot name), origin (country in English, or "Blend"), process (Washed, Natural, Honey, Anaerobic, Infused, or as printed; "" if not shown), variety ("" if not shown), notes (array of tasting notes in English), grams (number; 250 if not printed), estimated (true if grams was not printed), coe (true if a Cup of Excellence badge is visible). Translate Arabic to English. If no coffee label is visible reply [].`;
+async function scan(blob){
+const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(CFG.gmodel)}:generateContent?key=${encodeURIComponent(CFG.gkey)}`,{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:'image/jpeg',data:await blobB64(blob)}}]}],generationConfig:{response_mime_type:'application/json',temperature:.1}})});
+if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('Gemini '+r.status+(m?': '+m:''))}
+const j=await r.json();const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('')||'[]';
+const out=JSON.parse(txt.replace(/^```json|```$/g,''));return Array.isArray(out)?out:(out.bags||[out])}
+function fromScan(o,photo,yr){const past=yr&&yr!==String(new Date().getFullYear());
+return{id:uid('b'),r:String(o.roaster||'Unknown roaster'),n:String(o.name||''),o:String(o.origin||''),p:String(o.process||''),v:String(o.variety||''),t:Array.isArray(o.notes)?o.notes.map(String):[],g:+o.grams||250,e:o.estimated?1:0,c:o.coe?1:0,status:past?'finished':'open',fin:past?yr:'',added:today(),photo}}
+const phURL=b=>b.photo?(LOCALPH[b.id]||LOCALPH[b.photo]||b.photo):'';
+
+function years(){const ys=new Set([String(new Date().getFullYear())]);DB.bags.forEach(b=>{const y=yearOf(b);if(/^\d{4}$/.test(y))ys.add(y)});(DB.cafes||[]).forEach(c=>{const y=String(c.date||'').slice(0,4);if(/^\d{4}$/.test(y))ys.add(y)});return[...ys].sort().reverse()}
+function setBags(){bags=DB.bags.filter(b=>yearOf(b)===YEAR).map(b=>({...b,t:b.t||[]}))}
+function refresh(){
+const ys=years();if(!ys.includes(YEAR))YEAR=ys[0];
+$('#yr').innerHTML=ys.map(y=>`<option${y===YEAR?' selected':''}>${y}</option>`).join('');
+const cy=new Date().getFullYear(),keepYr=$('#bulkyr').value;$('#bulkyr').innerHTML=`<option value="">${cy}, still drinking</option>`+[0,1,2,3,4,5].map(k=>`<option value="${cy-k}">${cy-k}, finished</option>`).join('');$('#bulkyr').value=keepYr||'';
+setBags();render();
+document.querySelectorAll('.slide > .k.mono').forEach(e=>{e.textContent=e.textContent.replace(/\d{4}$/,YEAR)});
+document.title='Coffee Wrapped '+YEAR;
+renderBags();renderCafes();
+applyOwner()}
+function applyOwner(){document.querySelectorAll('.owner').forEach(e=>e.hidden=!isOwner());document.querySelector('.owner-tab').hidden=!isOwner()&&location.hash!=='#settings'}
+$('#yr').addEventListener('change',e=>{YEAR=e.target.value;setBags();render();document.querySelectorAll('.slide > .k.mono').forEach(x=>{x.textContent=x.textContent.replace(/\d{4}$/,YEAR)});renderCafes()});
+
+/* bags tab */
+let bF='open',bQ='';
+function renderBags(){
+const open=DB.bags.filter(b=>b.status!=='finished').length,fin=DB.bags.length-open;
+$('#bseg').innerHTML=[['open','Open '+open],['finished','Finished '+fin],['all','All '+DB.bags.length]].map(([k,l])=>`<button data-f="${k}" class="${k===bF?'on':''}">${l}</button>`).join('');
+const q=bQ.toLowerCase();
+const list=DB.bags.map((b,i)=>({b,i})).filter(({b})=>(bF==='all'||(bF==='open'?b.status!=='finished':b.status==='finished'))&&(!q||[b.r,b.n,b.o,b.p,b.v,...(b.t||[])].join(' ').toLowerCase().includes(q)))
+.sort((a,b)=>String(b.b.fin||b.b.added||'').localeCompare(String(a.b.fin||a.b.added||''))||b.i-a.i);
+$('#blist').innerHTML=list.map(({b,i})=>{const ph=phURL(b),col=FCOL[famOf({t:b.t||[]})]||'#7d8597';
+return`<div class="bi"><div class="th" style="${ph?`background-image:url('${esc(ph)}')`:`background:${col}`}">${ph?'':esc((b.r||'?')[0])}</div>
+<div><h4>${esc(b.r)} · ${esc(b.n)}</h4><div class="m">${esc([b.o,b.p,(+b.e?'~':'')+b.g+' g'].filter(Boolean).join(' · '))}</div><div class="st">${b.status==='finished'?'FINISHED '+esc(b.fin||''):'OPEN'}</div></div>
+<div class="ac">${isOwner()?(b.status!=='finished'?`<button class="btn lime sm" data-fin="${i}">Finished</button>`:'')+`<button class="btn sm" data-ed="${i}">Edit</button>`:''}</div></div>`}).join('')||`<p class="empty">${DB.bags.length?'No bags match.':'No bags yet.'}</p>`}
+$('#bseg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){bF=b.dataset.f;renderBags()}});
+$('#bq').addEventListener('input',e=>{bQ=e.target.value;renderBags()});
+$('#blist').addEventListener('click',e=>{const f=e.target.closest('[data-fin]'),d=e.target.closest('[data-ed]');
+if(f){const b=DB.bags[+f.dataset.fin];b.status='finished';b.fin=today();save('Finished '+b.r+' '+b.n);refresh();toast('Logged as finished today')}
+if(d)openEd(+d.dataset.ed)});
+
+/* editor */
+const ed=$('#ed'),ef=$('#ef');let edI=-1,edDraft=null,delArm=false;
+function openEd(i,draft){edI=i;edDraft=draft||null;delArm=false;$('#edDel').textContent='Delete';$('#edDel').hidden=i<0;
+const b=i>=0?DB.bags[i]:draft||{r:'',n:'',o:'',p:'',v:'',t:[],g:250,c:0,status:'open',fin:''};
+$('#edT').textContent=i>=0?'Edit bag':'Add a bag';
+const ph=phURL(b);$('#edP').hidden=!ph;if(ph)$('#edP').src=ph;
+ef.r.value=b.r||'';ef.n.value=b.n||'';ef.o.value=b.o||'';ef.p.value=b.p||'';ef.v.value=b.v||'';ef.t.value=(b.t||[]).join(', ');ef.g.value=b.g||250;ef.c.value=String(+b.c||0);ef.st.value=b.status==='finished'?'finished':'open';ef.fin.value=b.fin||'';
+ed.showModal?ed.showModal():ed.setAttribute('open','')}
+$('#addb').addEventListener('click',()=>openEd(-1));
+$('#edX').addEventListener('click',()=>ed.close());
+$('#edDel').addEventListener('click',()=>{if(!delArm){delArm=true;$('#edDel').textContent='Tap again to delete';return}const b=DB.bags.splice(edI,1)[0];ed.close();save('Deleted '+b.r+' '+b.n);refresh()});
+ef.addEventListener('submit',e=>{e.preventDefault();
+const st=ef.st.value,fin=st==='finished'?(ef.fin.value.trim()||today()):'';
+const v={r:ef.r.value.trim(),n:ef.n.value.trim(),o:ef.o.value.trim(),p:ef.p.value.trim(),v:ef.v.value.trim(),t:ef.t.value.split(',').map(s=>s.trim()).filter(Boolean),g:Math.max(1,+ef.g.value||250),c:+ef.c.value,status:st,fin};
+if(!v.r||!v.n)return;
+if(edI>=0){const b=DB.bags[edI];if(+b.g!==v.g)b.e=0;Object.assign(b,v)}else DB.bags.push({id:uid('b'),e:0,added:today(),photo:'',...(edDraft||{}),...v});
+ed.close();save((edI>=0?'Edited ':'Added ')+v.r+' '+v.n);refresh()});
+
+/* scan */
+$('#snap').addEventListener('change',async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;
+const yr=$('#bulkyr').value;
+for(const file of files){const row=document.createElement('div');row.className='qi';const th=URL.createObjectURL(file);row.innerHTML=`<img src="${th}" alt=""><span>Reading label…</span>`;$('#queue').prepend(row);const say=t=>row.querySelector('span').textContent=t;
+try{const small=await shrink(file,1400,.85),keep=await shrink(file,900,.8);
+const id=uid('p'),local=URL.createObjectURL(keep);let photo='';
+try{photo=await putPhoto(id,keep);LOCALPH[photo]=local}catch(err){say('Photo not uploaded: '+err.message)}
+if(!CFG.gkey){say('No Gemini key, fill it in by hand');openEd(-1,{photo,r:'',n:'',o:'',p:'',v:'',t:[],g:250,c:0,status:yr?'finished':'open',fin:yr||''});continue}
+const found=await scan(small);
+if(!found.length){say('No coffee label found in this photo');continue}
+for(const o of found){const b=fromScan(o,photo,yr);DB.bags.push(b)}
+say('Added '+found.map(o=>(o.roaster||'')+' · '+(o.name||'')).join(', ')+'. Check them in the list.');
+}catch(err){say(err.message)}}
+save('Scanned '+files.length+' photo'+(files.length>1?'s':''));refresh()});
+
+/* cafés */
+function renderCafes(){const all=[...(DB.cafes||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+const yr=all.filter(c=>String(c.date).startsWith(YEAR));const top=tally(yr.map(c=>({k:c.cafe,g:0})),x=>x.k)[0];
+$('#cstat').innerHTML=`<div><b>${yr.length}</b><span>cups in ${YEAR}</span></div><div><b>${new Set(yr.map(c=>c.cafe.toLowerCase())).size}</b><span>cafés</span></div><div><b style="font-size:16px;font-family:Fredoka">${esc(top?top.k:'-')}</b><span>most visited</span></div>`;
+$('#clist').innerHTML=all.map(c=>`<div class="bi" style="grid-template-columns:minmax(0,1fr) auto"><div><h4>${esc(c.cafe)} · ${esc(c.drink)}</h4><div class="m">${esc([c.origin,c.date].filter(Boolean).join(' · '))}</div></div><div class="ac">${isOwner()?`<button class="btn sm ghost" data-cd="${esc(c.id)}">Remove</button>`:''}</div></div>`).join('')||'<p class="empty">No café cups logged yet.</p>';
+const uniq=k=>[...new Set(all.map(c=>c[k]).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+$('#cafelist').innerHTML=uniq('cafe');$('#drinklist').innerHTML=uniq('drink');$('#originlist').innerHTML=uniq('origin');
+if(!$('#cf').date.value)$('#cf').date.value=today()}
+$('#cf').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const c={id:uid('c'),cafe:f.cafe.value.trim(),drink:f.drink.value.trim(),origin:f.origin.value.trim(),date:f.date.value||today()};if(!c.cafe||!c.drink)return;
+DB.cafes.push(c);f.drink.value='';f.origin.value='';save('Cup at '+c.cafe);refresh()});
+$('#clist').addEventListener('click',e=>{const b=e.target.closest('[data-cd]');if(!b)return;if(b.dataset.arm){DB.cafes=DB.cafes.filter(c=>c.id!==b.dataset.cd);save('Removed a cup');refresh()}else{b.dataset.arm=1;b.textContent='Tap again'}});
+
+/* settings */
+const sf=$('#sf');
+function fillSettings(){sf.owner.value=CFG.owner;sf.repo.value=CFG.repo;sf.token.value=CFG.token;sf.gkey.value=CFG.gkey;sf.gmodel.value=CFG.gmodel}
+sf.addEventListener('submit',async e=>{e.preventDefault();LSS('cw_owner',sf.owner.value.trim());LSS('cw_repo',sf.repo.value.trim());LSS('cw_token',sf.token.value.trim());LSS('cw_gkey',sf.gkey.value.trim());LSS('cw_gmodel',sf.gmodel.value.trim());
+$('#sstat').textContent='Saved on this phone.';await load();refresh()});
+$('#test').addEventListener('click',async()=>{const out=[];
+try{const r=await gh('GET','');out.push(r.permissions&&r.permissions.push?'GitHub: connected, can save.':'GitHub: connected but this token cannot write.')}catch(e){out.push('GitHub: '+e.message)}
+if(CFG.gkey){try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(CFG.gmodel)}?key=${encodeURIComponent(CFG.gkey)}`);out.push(r.ok?'Gemini: ready.':'Gemini: error '+r.status+'. Check the key or model name.')}catch(e){out.push('Gemini: '+e.message)}}else out.push('Gemini: no key, scanning is off.');
+$('#sstat').textContent=out.join(' ')});
+$('#logout').addEventListener('click',()=>{['cw_token','cw_gkey'].forEach(k=>LSS(k,''));fillSettings();refresh();$('#sstat').textContent='Keys removed from this phone.'});
+$('#exp').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(DB,null,1)],{type:'application/json'}));a.download='coffee-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove()});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.bags))throw 0;DB={bags:d.bags,cafes:d.cafes||[]};save('Restored backup');refresh();toast('Backup restored')}catch(_){toast('That file is not a coffee backup')}});
+
+/* tabs */
+const TABS={w:'',b:'bags',c:'cafes',s:'settings'};
+function showTab(t){document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+$('#tab-w').hidden=t!=='w';['b','c','s'].forEach(k=>$('#tab-'+k).hidden=k!==t);if(t==='s')fillSettings();window.scrollTo(0,0)}
+document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const h=TABS[b.dataset.t];history.replaceState(null,'',h?'#'+h:location.pathname);showTab(b.dataset.t)});
+const fromHash=()=>{const h=location.hash.slice(1);showTab(Object.keys(TABS).find(k=>TABS[k]===h&&h)||'w')};
+window.addEventListener('hashchange',fromHash);
+async function boot(){applyOwner();fromHash();await load();refresh();fromHash();
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
+boot();
+
+}
+</script>
+</body>
+</html>
