@@ -871,7 +871,10 @@ function showTab(t){document.querySelectorAll('.tabbar button').forEach(b=>b.cla
 $('#tab-w').hidden=t!=='w';['b','c','s'].forEach(k=>$('#tab-'+k).hidden=k!==t);if(t==='s')fillSettings();window.scrollTo(0,0)}
 document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const h=TABS[b.dataset.t];history.replaceState(null,'',h?'#'+h:location.pathname);showTab(b.dataset.t)});
 const fromHash=()=>{const h=location.hash.slice(1);showTab(Object.keys(TABS).find(k=>TABS[k]===h&&h)||'w')};
-window.addEventListener('hashchange',fromHash);
+window.addEventListener('hashchange',()=>{applyOwner();fromHash()});
+/* hold the Bags tab for 3 seconds to open Settings (for a fresh Home Screen app) */
+{const br=document.querySelector('.tabbar [data-t="b"]');let tm;let held=0;br.addEventListener('click',e=>{if(held){held=0;e.preventDefault();e.stopImmediatePropagation()}},true);const start=()=>{held=0;tm=setTimeout(()=>{tm=0;held=1;location.hash='#settings';applyOwner();fromHash();if(navigator.vibrate)navigator.vibrate(20)},3000)},stop=()=>{if(tm)clearTimeout(tm)};
+br.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(e=>br.addEventListener(e,stop));br.addEventListener('contextmenu',e=>e.preventDefault());br.style.webkitUserSelect='none';br.style.userSelect='none';br.style.webkitTouchCallout='none'}
 
 /* visitors see the owner's name instead of "you" */
 const WHO='AAA';
@@ -900,10 +903,10 @@ const m2=document.createElement('div');m2.className='eggmsg';m2.innerHTML=`<div>
 document.body.appendChild(m2);const bye=()=>{m2.classList.add('out');setTimeout(()=>m2.remove(),350)};m2.onclick=bye;setTimeout(bye,2800)}}
 try{if(localStorage.getItem('fj_theme')==='classic')setClassic(true)}catch(e){}
 {let n=0,t=0;document.querySelector('.brand').addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;if(n<5)return;n=0;
-const w=document.createElement('div');w.className='egg';w.innerHTML='<div><b style="font-size:20px">Secret code</b><input inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Secret code"><button class="btn lime" style="width:100%">Open</button></div>';
+const w=document.createElement('div');w.className='egg';w.innerHTML='<div><b style="font-size:20px">Secret code</b><input inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Secret code"><button class="btn lime" style="width:100%">Open</button><button class="eggx" type="button">Cancel</button></div>';
 document.body.appendChild(w);const inp=w.querySelector('input');setTimeout(()=>inp.focus(),50);
 const go=()=>{const ok=inp.value.trim()==='2205';w.remove();if(!ok){toast('Nope ☕');return}if(document.body.classList.contains('classic'))setClassic(false,true);else askLove()};
-w.querySelector('button').onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});w.addEventListener('click',e=>{if(e.target===w)w.remove()})})}
+w.querySelector('button').onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});w.querySelector('.eggx').onclick=()=>w.remove()})}
 {const sr=document.querySelector('#bq');if(sr)sr.addEventListener('input',e=>{if(e.target.value.trim().toUpperCase()==='L2205'){e.target.value='';e.target.dispatchEvent(new Event('input'));e.target.blur();if(document.body.classList.contains('classic'))setClassic(false,true);else askLove()}})}
 function askLove(){const w=document.createElement('div');w.className='love';
 w.innerHTML='<div class="lv"><span class="lvk">L, to proceed</span><b>Say you love AAA</b><div class="lvb"><button class="yes">Yes 💛</button><button class="no">No</button></div></div>';
@@ -1150,6 +1153,7 @@ body.classic .bean{display:block!important}
 
 .egg{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(10,8,20,.55);backdrop-filter:blur(6px)}
 .egg div{background:#fff;color:#151412;border-radius:24px;padding:22px;width:min(300px,86vw);text-align:center;font-family:Inter,sans-serif}
+.egg .eggx{background:none;border:0;color:#8c867b;font:500 14px Inter,sans-serif;margin-top:10px;padding:8px;cursor:pointer}
 .egg input{width:100%;font:700 28px "JetBrains Mono",monospace;text-align:center;letter-spacing:.3em;border:1.5px solid #ddd;border-radius:14px;padding:10px;margin:12px 0}
 .love{position:fixed;inset:0;z-index:204;display:grid;place-items:center;background:rgba(10,8,20,.35);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:fin .3s ease;touch-action:none}
 .love.out{opacity:0;transition:opacity .3s}
