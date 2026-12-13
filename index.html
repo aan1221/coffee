@@ -1058,7 +1058,7 @@ const Y=yearGrams(cy),ys=years().filter(y=>y!==cy).sort().slice(-2),pace=Y.g/doy
 const prev=ys.map(y=>[y,yearGrams(y).g]),mx=Math.max(Y.g,pace,...prev.map(p=>p[1]),1);
 const cupsYr=(DB.cafes||[]).filter(c=>String(c.date||'').startsWith(cy)).length,caf=Y.g*10+cupsYr*150;
 $('#hHero').innerHTML=`<span class="mono">${cy} so far · day ${doy} of ${dIn}</span>
-<div class="hbig">${kg(Y.g)}</div><div class="hsm">${bagCount(Y.n)} bags · ~${Math.round(caf/1000)} g caffeine · ${cupsYr} café cup${cupsYr===1?'':'s'}</div>
+<div class="hbig">${kg(Y.g)}</div><div class="hsm"><b class="hcups">~${Math.round(Y.g/15).toLocaleString('en')} cups</b> brewed at home · ${bagCount(Y.n)} bags<br>${cupsYr} café cup${cupsYr===1?'':'s'} · ~${Math.round(caf/1000)} g caffeine</div>
 <div class="hbars">${[[cy+' so far',Y.g,1],['On pace for '+cy,pace,2],...prev.reverse().map(([y,g])=>[y,g,0])].map(([l,g,k])=>`<div class="hb${k===1?' now':k===2?' pace':''}"><span>${esc(l)}</span><i style="width:${Math.max(2,100*g/mx).toFixed(1)}%"></i><b>${kg(g)}</b></div>`).join('')}</div>`;
 const open=DB.bags.map((b,i)=>({b,i})).filter(({b})=>b.status!=='finished');
 const low=open.filter(({b})=>leftOf(b)<=DOSE()*2);
@@ -1232,6 +1232,7 @@ dialog.sheet .card2{background:none!important;border:0!important;padding:0}
 .hbrew{margin-top:auto;border:0;border-radius:999px;background:#151412;color:#fff;font:700 15px Inter,sans-serif;padding:12px;cursor:pointer}
 .hh{display:grid;grid-template-columns:repeat(15,1fr);gap:5px}
 .hh i{aspect-ratio:1;border-radius:5px;background:#ebe7df}.hh i.l1{background:#e8cdb0}.hh i.l2{background:#c9a27b}.hh i.l3{background:#9a6b45}.hh i.l4{background:#5e3b22}.hh i.td{outline:2px solid var(--ink);outline-offset:1px}
+.hsm .hcups{font-weight:700;color:inherit}
 .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
 .hgrid .tile{padding:14px}.hgrid .tile b{display:block;margin-top:4px}
 body.classic .hgrid .tile .mono{color:#4a4566!important;opacity:1!important}body.classic .hgrid .tile b{color:#16123a!important}
