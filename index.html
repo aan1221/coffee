@@ -1018,12 +1018,12 @@ w.querySelector('.yes').onclick=close}}
 
 
 /* ---------- layout: sheets, chips, Wrapped tabs, Home ---------- */
-function openSheet(sel){const d=$(sel);if(!d.open)d.showModal?d.showModal():d.setAttribute('open','')}
+function openSheet(sel){const d=$(sel);if(d.closest('[hidden]'))document.body.appendChild(d);if(!d.open)d.showModal?d.showModal():d.setAttribute('open','')}
 document.querySelectorAll('dialog.sheet').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
 $('#bfab').onclick=()=>openSheet('#bsheet');
 $('#cfab').onclick=()=>{resetCf();cf.date.value=today();openSheet('#csheet')};
-$('#hAddBag').onclick=()=>openSheet('#bsheet');
-$('#hAddCup').onclick=()=>{resetCf();cf.date.value=today();openSheet('#csheet')};
+$('#hAddBag').onclick=()=>{location.hash='#bags';setTimeout(()=>openSheet('#bsheet'),60)};
+$('#hAddCup').onclick=()=>{location.hash='#cafes';setTimeout(()=>{resetCf();cf.date.value=today();openSheet('#csheet')},60)};
 $('#gear').onclick=()=>{location.hash='#settings'};
 function chipRow(el,items,cur,on){el.innerHTML=items.map(([v,l])=>`<button data-v="${esc(v)}" class="${v===cur?'on':''}">${esc(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('[data-v]');if(b)on(b.dataset.v)}}
 function renderChips(){const ys=years().slice().sort();
