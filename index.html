@@ -873,8 +873,19 @@ document.querySelector('.tabbar').addEventListener('click',e=>{const b=e.target.
 const fromHash=()=>{const h=location.hash.slice(1);showTab(Object.keys(TABS).find(k=>TABS[k]===h&&h)||'w')};
 window.addEventListener('hashchange',()=>{applyOwner();fromHash()});
 /* hold the Bags tab for 3 seconds to open Settings (for a fresh Home Screen app) */
-{const br=document.querySelector('.tabbar [data-t="b"]');let tm;let held=0;br.addEventListener('click',e=>{if(held){held=0;e.preventDefault();e.stopImmediatePropagation()}},true);const start=()=>{held=0;tm=setTimeout(()=>{tm=0;held=1;location.hash='#settings';applyOwner();fromHash();if(navigator.vibrate)navigator.vibrate(20)},3000)},stop=()=>{if(tm)clearTimeout(tm)};
-br.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(e=>br.addEventListener(e,stop));br.addEventListener('contextmenu',e=>e.preventDefault());br.style.webkitUserSelect='none';br.style.userSelect='none';br.style.webkitTouchCallout='none'}
+{const br=document.querySelector('.tabbar [data-t="b"]');let tm=0,held=0,x0=0,y0=0;
+br.style.position='relative';br.style.webkitUserSelect='none';br.style.userSelect='none';br.style.webkitTouchCallout='none';br.style.touchAction='manipulation';
+const bar=document.createElement('i');bar.style.cssText='position:absolute;left:18%;right:18%;bottom:4px;height:3px;border-radius:3px;background:#e2651b;transform:scaleX(0);transform-origin:left;pointer-events:none';br.appendChild(bar);
+const open=()=>{tm=0;held=1;bar.style.transition='none';bar.style.transform='scaleX(0)';location.hash='#settings';applyOwner();fromHash();if(navigator.vibrate)navigator.vibrate(30)};
+const start=(x,y)=>{stop();held=0;x0=x;y0=y;bar.style.transition='transform 3s linear';requestAnimationFrame(()=>bar.style.transform='scaleX(1)');tm=setTimeout(open,3000)};
+const stop=()=>{if(tm){clearTimeout(tm);tm=0}bar.style.transition='transform .2s';bar.style.transform='scaleX(0)'};
+const moved=(x,y)=>Math.hypot(x-x0,y-y0)>18;
+br.addEventListener('touchstart',e=>{const t=e.touches[0];start(t.clientX,t.clientY)},{passive:true});
+br.addEventListener('touchmove',e=>{const t=e.touches[0];if(moved(t.clientX,t.clientY))stop()},{passive:true});
+br.addEventListener('touchend',e=>{if(held)e.preventDefault();stop()});br.addEventListener('touchcancel',stop);
+br.addEventListener('mousedown',e=>start(e.clientX,e.clientY));br.addEventListener('mouseup',stop);br.addEventListener('mouseleave',stop);
+br.addEventListener('click',e=>{if(held){held=0;e.preventDefault();e.stopImmediatePropagation()}},true);
+br.addEventListener('contextmenu',e=>e.preventDefault())}
 
 /* visitors see the owner's name instead of "you" */
 const WHO='AAA';
