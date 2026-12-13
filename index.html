@@ -60,7 +60,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .s1{background:#7cc6c6;color:#0f2a2c}.s1 .k,.s1 .lede{color:#1d4b4d}.s1 .tile{background:#2a5557;color:#f6f1e7}.s1 .big{color:#e3ff5a;text-shadow:0 2px 0 #2a5557}.s1 h2{color:#fbf6ea}.s1 .nav button{background:#2a5557;color:#fff}
 .s2{background:#e0582f}.s3{background:#94427a}.s4{background:#4a2a8c}.s5{background:#1f7a5a}.s6{background:#223074}.s7{background:#c23a4e}.s8{background:#16123a}
 </style>
-<header class="gh" id="gh"><div class="brand">finjan <b>فنجان</b></div><div class="ghr"><button class="gear owner" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
+<header class="gh" id="gh"><div class="brand">finjan <b>فنجان</b></div><div class="ghr"><button class="ghq" id="ghq" aria-label="?">?</button><button class="gear owner" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
 <div class="tab" id="tab-w">
 <select class="yr" id="yr" aria-label="Year" hidden></select>
 <div class="wback" id="wback" hidden><button aria-label="Back to Wrapped">‹</button><span class="mono" id="wbackT">Wrapped</span></div>
@@ -982,9 +982,9 @@ try{if(localStorage.getItem('fj_theme')==='classic')setClassic(true)}catch(e){}
 {let n=0,t=0;document.querySelector('.brand').addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;if(n<5)return;n=0;
 const w=document.createElement('div');w.className='egg';w.innerHTML='<div><b style="font-size:20px">Secret code</b><input inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Secret code"><button class="btn lime" style="width:100%">Open</button><button class="eggx" type="button">Cancel</button></div>';
 document.body.appendChild(w);const inp=w.querySelector('input');setTimeout(()=>inp.focus(),50);
-const go=()=>{const ok=inp.value.trim()==='2205';w.remove();if(!ok){toast('Nope ☕');return}if(document.body.classList.contains('classic'))setClassic(false,true);else askLove()};
+const go=()=>{const ok=inp.value.trim()==='2205';w.remove();if(!ok){toast('Nope ☕');return}if(document.body.classList.contains('classic'))guardTheme();else askLove()};
 w.querySelector('button').onclick=go;inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});w.querySelector('.eggx').onclick=()=>w.remove()})}
-{const sr=document.querySelector('#bq');if(sr)sr.addEventListener('input',e=>{if(e.target.value.trim().toUpperCase()==='L2205'){e.target.value='';e.target.dispatchEvent(new Event('input'));e.target.blur();if(document.body.classList.contains('classic'))setClassic(false,true);else askLove()}})}
+{const sr=document.querySelector('#bq');if(sr)sr.addEventListener('input',e=>{if(e.target.value.trim().toUpperCase()==='L2205'){e.target.value='';e.target.dispatchEvent(new Event('input'));e.target.blur();if(document.body.classList.contains('classic'))guardTheme();else askLove()}})}
 function askLove(){const w=document.createElement('div');w.className='love';
 w.innerHTML='<div class="lv"><span class="lvk">L, to proceed</span><b>Say you love AAA</b><div class="lvb"><button class="yes">Yes 💛</button><button class="no">No</button></div></div>';
 document.body.appendChild(w);const no=w.querySelector('.no'),yes=w.querySelector('.yes');let n=0;
@@ -997,7 +997,25 @@ yes.style.transform=`scale(${Math.min(1.6,1+n*.07)})`};
 no.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')run(e)});
 no.addEventListener('pointerdown',run);no.addEventListener('touchstart',run,{passive:false});no.addEventListener('click',run);no.addEventListener('focus',()=>run());
 w.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!no.classList.contains('fly'))return;const r=no.getBoundingClientRect();if(Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2))<70)run()});
-yes.onclick=()=>{w.classList.add('out');setTimeout(()=>w.remove(),300);setClassic(true,true)}}
+let yd=0,yt=0;const dodge=e=>{if(yd)return;yd=1;yt=Date.now();e.preventDefault();e.stopPropagation();const r=yes.getBoundingClientRect();w.appendChild(yes);yes.classList.add('fly');let x,y,k=0;do{x=16+Math.random()*(innerWidth-r.width-32);y=80+Math.random()*(innerHeight-r.height-200);k++}while(Math.hypot(x-r.left,y-r.top)<140&&k<50);yes.style.left=x+'px';yes.style.top=y+'px';yes.textContent='Catch me 😜'};
+yes.addEventListener('pointerdown',dodge);yes.addEventListener('touchstart',dodge,{passive:false});
+yes.onclick=e=>{if(!yd||Date.now()-yt<450){if(!yd)dodge(e);return}w.classList.add('out');setTimeout(()=>w.remove(),300);setClassic(true,true);setTimeout(()=>{const m=document.createElement('div');m.className='eggmsg';m.innerHTML='<div>📸 Screenshot sent to AAA<small>Saved forever. No take-backs.</small></div>';document.body.appendChild(m);const bye=()=>{m.classList.add('out');setTimeout(()=>m.remove(),350)};m.onclick=bye;setTimeout(bye,3200)},3300)}}
+function guardTheme(){const w=document.createElement('div');w.className='love';w.innerHTML='<div class="lv"><span class="lvk">Wait, L</span><b>Are you sure? AAA picked this one for you</b><div class="lvb"><button class="yes">Keep it 💛</button><button class="no" style="padding:14px 18px">Switch anyway</button></div></div>';document.body.appendChild(w);
+const close=()=>{w.classList.add('out');setTimeout(()=>w.remove(),300)};w.querySelector('.yes').onclick=()=>{close();toast('Good choice 💛')};w.querySelector('.no').onclick=()=>{close();setClassic(false,true)}}
+function nikah(){const w=document.createElement('div');w.className='love nk';w.innerHTML=`<div class="lv"><span class="lvk">Hmm, L 👀</span><b>Looking for the screenshot? Or looking for me?</b><p class="nkp">Sign the nikah paper to find out.</p><div class="paper"><span>عقد نكاح</span><canvas width="560" height="220"></canvas><i>Sign here ✍️</i></div><div class="lvb"><button class="no nkc">Clear</button><button class="yes">Done</button></div><button class="nkx">Not now</button></div>`;document.body.appendChild(w);
+const c=w.querySelector('canvas'),x=c.getContext('2d'),hint=w.querySelector('.paper i');x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#16123a';let dr=0,ink=0,lx,ly;
+const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+c.addEventListener('pointerdown',e=>{dr=1;[lx,ly]=pt(e);try{c.setPointerCapture(e.pointerId)}catch(_){}hint.style.opacity=0});
+c.addEventListener('pointermove',e=>{if(!dr)return;const[a,b]=pt(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(a,b);x.stroke();lx=a;ly=b;ink++});
+['pointerup','pointercancel'].forEach(v=>c.addEventListener(v,()=>dr=0));
+const close=()=>{w.classList.add('out');setTimeout(()=>w.remove(),300)};
+w.querySelector('.nkc').onclick=()=>{x.clearRect(0,0,c.width,c.height);ink=0;hint.style.opacity=1};
+{const nx=w.querySelector('.nkx');let t=0;const L=['Scared? 😏','Really, L?','AAA will be sad 🥺','The paper is right there','Last chance...','Fine. Tap once more 🙄'];
+nx.onclick=()=>{if(t>=L.length){close();return}nx.textContent=L[t];nx.style.transform=`translateX(${(t%2?-1:1)*(20+t*12)}px) scale(${1-t*.08})`;nx.style.opacity=1-t*.1;t++;if(navigator.vibrate)navigator.vibrate(15)}}
+w.querySelector('.yes').onclick=()=>{if(ink<8){toast('Sign first 😤');return}const sig=c.toDataURL();w.querySelector('.lv').innerHTML=`<span class="lvk">Signed ✍️</span><b>Found him 💛</b><p class="nkp">AAA is all yours, officially. The screenshot? He's keeping that.</p><div class="paper done"><span>عقد نكاح</span><img src="${sig}" alt="Signature"><i>L · ${new Date().toLocaleDateString('en-GB')}</i></div><div class="lvb"><button class="yes">Yay 💛</button></div>`;
+const h=document.createElement('div');h.className='hearts';h.innerHTML=Array.from({length:22},(_,i)=>`<i style="left:${Math.random()*96}%;animation-delay:${(Math.random()*.8).toFixed(2)}s">${['💍','💛','✨','L'][i%4]}</i>`).join('');document.body.appendChild(h);setTimeout(()=>h.remove(),3400);
+w.querySelector('.yes').onclick=close}}
+
 
 /* ---------- layout: sheets, chips, Wrapped tabs, Home ---------- */
 function openSheet(sel){const d=$(sel);if(!d.open)d.showModal?d.showModal():d.setAttribute('open','')}
@@ -1067,6 +1085,7 @@ const en=()=>{if(tm){clearTimeout(tm);tm=0}};
 ['touchstart','mousedown'].forEach(ev=>document.addEventListener(ev,st,{passive:true}));['touchend','touchmove','touchcancel','mouseup'].forEach(ev=>document.addEventListener(ev,en,{passive:true}));
 document.addEventListener('click',e=>{if(held&&e.target.closest('[data-brew]')){held=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-brew]'))e.preventDefault()})}
+$('#ghq').onclick=nikah;
 async function boot(){tpWalk(document.body);applyOwner();fromHash();await load();refresh();fromHash();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 boot();
@@ -1215,6 +1234,7 @@ dialog.sheet .card2{background:none!important;border:0!important;padding:0}
 .hh i{aspect-ratio:1;border-radius:5px;background:#ebe7df}.hh i.l1{background:#e8cdb0}.hh i.l2{background:#c9a27b}.hh i.l3{background:#9a6b45}.hh i.l4{background:#5e3b22}.hh i.td{outline:2px solid var(--ink);outline-offset:1px}
 .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
 .hgrid .tile{padding:14px}.hgrid .tile b{display:block;margin-top:4px}
+body.classic .hgrid .tile .mono{color:#4a4566!important;opacity:1!important}body.classic .hgrid .tile b{color:#16123a!important}
 body.classic .wtabs button,body.classic .ychips button{border-color:rgba(255,255,255,.2);color:#f6f1e7}
 body.classic .wtabs button.on,body.classic .ychips button.on{background:#d9f45a;border-color:#d9f45a;color:#16123a}
 body.classic .fab{background:#d9f45a;color:#16123a}
@@ -1268,6 +1288,22 @@ body.classic .wcard{background:#1e1940}body.classic .wplay{background:#d9f45a;co
 body.classic .wt{background:#1e1940!important;border:0!important;color:#f6f1e7}body.classic .wt small{color:rgba(246,241,231,.7)}
 body.classic .wback button{border-color:rgba(255,255,255,.2);color:#f6f1e7}
 body.classic .hstill{color:rgba(246,241,231,.7)!important}
+</style>
+
+<style id="lubs">
+.ghq{display:none;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);background:#1e1940;color:#d9f45a;font:700 22px Fredoka,Inter,sans-serif;cursor:pointer;animation:qb 2.4s ease-in-out infinite}
+body.classic .ghq{display:grid;place-items:center}
+@keyframes qb{0%,100%{transform:rotate(0)}10%{transform:rotate(-12deg)}20%{transform:rotate(10deg)}30%{transform:rotate(0)}}
+.love .yes.fly{position:fixed;z-index:206;transition:left .3s cubic-bezier(.2,1.3,.4,1),top .3s cubic-bezier(.2,1.3,.4,1)}
+.nk b{font-size:26px!important;margin:8px 0 6px!important}
+.nkp{font:500 15px Inter,sans-serif;color:#5c574f;margin:0 0 12px}
+.paper{position:relative;background:#fbf6e9;border:1.5px dashed #c9b98f;border-radius:14px;padding:30px 8px 8px;margin-bottom:14px}
+.paper span{position:absolute;top:6px;left:0;right:0;font:700 15px Inter,sans-serif;color:#8a7442}
+.paper canvas{width:100%;height:110px;touch-action:none;display:block;border-bottom:1.5px solid #c9b98f}
+.paper img{width:100%;height:110px;object-fit:contain;display:block;border-bottom:1.5px solid #c9b98f}
+.paper i{position:absolute;left:0;right:0;bottom:44px;font:italic 500 14px Inter,sans-serif;color:#b3a27a;pointer-events:none;transition:opacity .2s}
+.paper.done i{position:static;display:block;margin-top:6px;opacity:1}
+.nkx{display:block;margin:12px auto 0;background:none;border:0;font:500 13px Inter,sans-serif;color:#9a948a;cursor:pointer;padding:6px 10px;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .3s}
 </style>
 
 <style id="theme-classic">
