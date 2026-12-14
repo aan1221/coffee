@@ -303,7 +303,7 @@ dialog.ed h3{font-size:24px;margin-bottom:10px}
 <div id="hLow"></div>
 <h3 class="hsub">Open bags</h3>
 <div class="hbags" id="hBags"></div>
-<div class="hlogh"><h3 class="hsub">Last 30 days</h3><button class="hundo owner" id="hUndo">↩ Undo last cup</button></div>
+<div class="hlogh"><h3 class="hsub" id="hHeatT">Last 30 days</h3><button class="hundo owner" id="hUndo">↩ Undo last cup</button></div>
 <div class="hheat" id="hHeat"></div>
 <button class="hlog" id="hLog">Brew log ›</button>
 <div class="hgrid" id="hGrid"></div>
@@ -810,7 +810,7 @@ save('Scanned '+files.length+' photo'+(files.length>1?'s':''));refresh()});
 
 /* cafés */
 function renderCafes(){const all=[...(DB.cafes||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-if(+YEAR<2027){$('#cstat').innerHTML='';$('#clist').innerHTML=`<div class="clock"><span class="mono">${YEAR} café data · classified</span><b>The caffeine counter saw the café cups and fainted.</b><p>They stay hidden until 2027. Doctor's orders.</p></div>`;return}
+if(+YEAR<2027){$('#cstat').innerHTML='';$('#clist').innerHTML=`<div class="clock"><span class="mono">${YEAR} café data · classified</span><b>The caffeine counter saw the café cups and fainted.</b><p>They stay hidden until 2027.<br>Doctor's orders.</p></div>`;return}
 const yr=all.filter(c=>String(c.date).startsWith(YEAR));const top=tally(yr.map(c=>({k:c.cafe,g:0})),x=>x.k)[0];
 $('#cstat').innerHTML=`<div><b>${yr.length}</b><span>cups in ${YEAR}</span></div><div><b>${new Set(yr.map(c=>c.cafe.toLowerCase())).size}</b><span>cafés</span></div><div><b style="font-size:16px;font-family:Inter">${esc(top?top.k:'-')}</b><span>most visited</span></div>`;
 $('#clist').innerHTML=yr.map(c=>{const col=FCOL[famOf({t:c.t||[]})]||'#7d8597';return`<div class="bi tap" data-cv="${esc(c.id)}">${wthumb({t:c.t||[],p:c.p,g:200})}<div><h4>${esc(c.cafe)} · ${esc(c.drink)}</h4><div class="m">${esc([c.r,c.n,c.origin].filter(Boolean).join(' · '))}</div><div class="st">${esc(c.date||'')}</div></div><div class="ac"></div></div>`}).join('')||`<p class="empty">No café cups in ${YEAR} yet.</p>`;
@@ -1034,7 +1034,9 @@ ${isOwner()?`<button class="hbrew" data-brew="${i}">☕ Brewed a cup<small>−${
 const days=[...Array(30)].map((_,k)=>{const d=new Date(now);d.setDate(d.getDate()-29+k);return d.toISOString().slice(0,10)});
 const bd={},cd={};DB.bags.forEach(b=>(b.brews||[]).forEach(r=>{if(!r.adj)bd[r.d]=(bd[r.d]||0)+1}));(DB.cafes||[]).forEach(c=>{cd[c.date]=(cd[c.date]||0)+1});
 const tb=days.reduce((a,d)=>a+(bd[d]||0),0),tc=days.reduce((a,d)=>a+(cd[d]||0),0);
-$('#hHeat').innerHTML=`<div class="hh">${days.map(d=>{const n=(bd[d]||0)+(cd[d]||0);return`<i title="${d}: ${bd[d]||0} brewed, ${cd[d]||0} café" class="l${Math.min(4,n)}${d===today()?' td':''}"></i>`}).join('')}</div><p class="note">${tb} cup${tb===1?'':'s'} brewed · ${tc} café visit${tc===1?'':'s'}${!tb&&!tc?'. Tap ☕ on a bag to start filling this in.':''}</p>`;
+const tl=[];DB.bags.forEach(b=>(b.brews||[]).forEach(r=>{if(!r.adj&&r.d===today())tl.push([b.n,+r.g||0])}));
+if(Object.keys(bd).length<7){$('#hHeatT').textContent='Brewed today';const tg=tl.reduce((a,x)=>a+x[1],0);$('#hHeat').innerHTML=tl.length?`<div class="htd"><b>${tl.length} cup${tl.length===1?'':'s'}</b><span>${tg} g · ${esc([...new Set(tl.map(x=>x[0]))].join(', '))}</span></div>`:`<p class="note">No cups yet today.</p>`}
+else{$('#hHeatT').textContent='Last 30 days';$('#hHeat').innerHTML=`<div class="hh">${days.map(d=>{const n=(bd[d]||0)+(cd[d]||0);return`<i title="${d}: ${bd[d]||0} brewed, ${cd[d]||0} café" class="l${Math.min(4,n)}${d===today()?' td':''}"></i>`}).join('')}</div><p class="note">${tb} cup${tb===1?'':'s'} brewed · ${tc} café visit${tc===1?'':'s'}${!tb&&!tc?'. Tap ☕ on a bag to start filling this in.':''}</p>`;}
 const wk=days.slice(-7),wb=wk.reduce((a,d)=>a+(bd[d]||0),0),td=today();let cafToday=0;DB.bags.forEach(b=>(b.brews||[]).forEach(r=>{if(r.d===td)cafToday+=(+r.g||0)*10}));cafToday+=(cd[td]||0)*150;
 const oc={};bags.forEach(b=>{if(b.o)oc[b.o]=(oc[b.o]||0)+1});const fav=Object.entries(oc).sort((a,b)=>b[1]-a[1])[0];
 $('#hGrid').innerHTML=[['Brewed this week',wb+' cup'+(wb===1?'':'s'),'#fff3c4'],['Caffeine today','~'+cafToday+' mg','#ffe6d4'],['Open bags',String(open.length),'#ece4ff'],['Top origin',fav?fav[0]:'-','#dff2e6']].map(([k,v,c])=>`<div class="tile" style="background:${c}!important"><span class="mono">${k}</span><b>${esc(v)}</b></div>`).join('')}
@@ -1278,6 +1280,7 @@ body.classic .ghq{display:grid;place-items:center}
 </style>
 
 <style id="blogcss">
+.htd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.htd b{font:400 44px/1 'Afternoon Coffee',Inter,sans-serif}.htd span{opacity:.7;font-size:14px}body.classic .htd b{font-family:Fredoka,sans-serif;font-weight:700;color:#d9f45a}
 .clock{text-align:center;padding:34px 22px;border-radius:26px;background:#ffe6d4;margin-top:8px}.clock b{display:block;font:700 22px/1.25 Inter,sans-serif;letter-spacing:-.02em;margin:10px 0}.clock p{margin:0;opacity:.7}
 body.classic .clock{background:#1e1940;color:#f6f1e7}
 .qbtns{display:flex;gap:8px;margin-top:8px;flex-basis:100%}.qi{flex-wrap:wrap}
