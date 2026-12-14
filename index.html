@@ -810,6 +810,7 @@ save('Scanned '+files.length+' photo'+(files.length>1?'s':''));refresh()});
 
 /* cafés */
 function renderCafes(){const all=[...(DB.cafes||[])].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+if(+YEAR<2027){$('#cstat').innerHTML='';$('#clist').innerHTML=`<div class="clock"><span class="mono">${YEAR} café data · classified</span><b>The caffeine counter saw the café cups and fainted.</b><p>They stay hidden until 2027. Doctor's orders.</p></div>`;return}
 const yr=all.filter(c=>String(c.date).startsWith(YEAR));const top=tally(yr.map(c=>({k:c.cafe,g:0})),x=>x.k)[0];
 $('#cstat').innerHTML=`<div><b>${yr.length}</b><span>cups in ${YEAR}</span></div><div><b>${new Set(yr.map(c=>c.cafe.toLowerCase())).size}</b><span>cafés</span></div><div><b style="font-size:16px;font-family:Inter">${esc(top?top.k:'-')}</b><span>most visited</span></div>`;
 $('#clist').innerHTML=yr.map(c=>{const col=FCOL[famOf({t:c.t||[]})]||'#7d8597';return`<div class="bi tap" data-cv="${esc(c.id)}">${wthumb({t:c.t||[],p:c.p,g:200})}<div><h4>${esc(c.cafe)} · ${esc(c.drink)}</h4><div class="m">${esc([c.r,c.n,c.origin].filter(Boolean).join(' · '))}</div><div class="st">${esc(c.date||'')}</div></div><div class="ac"></div></div>`}).join('')||`<p class="empty">No café cups in ${YEAR} yet.</p>`;
@@ -1022,7 +1023,7 @@ const Y=yearGrams(cy),ys=years().filter(y=>y!==cy).sort().slice(-2),pace=Y.g/doy
 const prev=ys.map(y=>[y,yearGrams(y).g]),mx=Math.max(Y.g,pace,...prev.map(p=>p[1]),1);
 const cupsYr=(DB.cafes||[]).filter(c=>String(c.date||'').startsWith(cy)).length,caf=Y.g*10+cupsYr*150;
 $('#hHero').innerHTML=`<span class="mono">${cy} so far · day ${doy} of ${dIn}</span>
-<div class="hbig">${kg(Y.g)}</div><div class="hsm"><b class="hcups">~${Math.round(Y.g/15).toLocaleString('en')} cups</b> brewed at home · ${bagCount(Y.n)} bags<br>${cupsYr} café cup${cupsYr===1?'':'s'} · ~${Math.round(caf/1000)} g caffeine</div>
+<div class="hbig">${kg(Y.g)}</div><div class="hsm"><b class="hcups">~${Math.round(Y.g/15).toLocaleString('en')} cups</b> brewed at home · ${bagCount(Y.n)} bags<br>${+cy<2027?'café cups: classified':cupsYr+' café cup'+(cupsYr===1?'':'s')} · ~${Math.round(caf/1000)} g caffeine</div>
 <div class="hbars">${[[cy+' so far',Y.g,1],['On pace for '+cy,pace,2],...prev.reverse().map(([y,g])=>[y,g,0])].map(([l,g,k])=>`<div class="hb${k===1?' now':k===2?' pace':''}"><span>${esc(l)}</span><i style="width:${Math.max(2,100*g/mx).toFixed(1)}%"></i><b>${kg(g)}</b></div>`).join('')}</div>`;
 const open=DB.bags.map((b,i)=>({b,i})).filter(({b})=>b.status!=='finished');
 const low=open.filter(({b})=>leftOf(b)<=DOSE()*2);
@@ -1277,6 +1278,8 @@ body.classic .ghq{display:grid;place-items:center}
 </style>
 
 <style id="blogcss">
+.clock{text-align:center;padding:34px 22px;border-radius:26px;background:#ffe6d4;margin-top:8px}.clock b{display:block;font:700 22px/1.25 Inter,sans-serif;letter-spacing:-.02em;margin:10px 0}.clock p{margin:0;opacity:.7}
+body.classic .clock{background:#1e1940;color:#f6f1e7}
 .qbtns{display:flex;gap:8px;margin-top:8px;flex-basis:100%}.qi{flex-wrap:wrap}
 .hlogh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hundo{border:1.5px solid var(--line,#ddd8cf);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
