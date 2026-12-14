@@ -750,9 +750,18 @@ try{await put();toast('Saved');backup().catch(()=>{})}catch(e){if(e.status===409
 async function putPhoto(id,blob){const p='photos/'+id+'.jpg';await gh('PUT','contents/'+p,{message:'Photo '+id,content:await blobB64(blob)});return p}
 const PROMPT=`You read specialty coffee bag labels, in Arabic and English. List every distinct coffee visible in this photo. Reply with ONLY a JSON array of objects with these keys: roaster (English name of the roastery), name (coffee or lot name), origin (country in English, or "Blend"), process (Washed, Natural, Honey, Anaerobic, Infused, or as printed; "" if not shown), variety ("" if not shown), notes (array of tasting notes in English), grams (number; 250 if not printed), estimated (true if grams was not printed), coe (true if a Cup of Excellence badge is visible). Translate Arabic to English. If no coffee label is visible reply [].`;
 async function scan(blob){
-const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(CFG.gmodel)}:generateContent?key=${encodeURIComponent(CFG.gkey)}`,{method:'POST',headers:{'Content-Type':'application/json'},
-body:JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:'image/jpeg',data:await blobB64(blob)}}]}],generationConfig:{response_mime_type:'application/json',temperature:.1}})});
-if(!r.ok){let m='';try{m=(await r.json()).error.message}catch(e){}throw new Error('Gemini '+r.status+(m?': '+m:''))}
+const body=JSON.stringify({contents:[{parts:[{text:PROMPT},{inline_data:{mime_type:'image/jpeg',data:await blobB64(blob)}}]}],generationConfig:{response_mime_type:'application/json',temperature:.1}});
+const models=[...new Set([CFG.gmodel,'gemini-flash-latest','gemini-flash-lite-latest','gemini-2.5-flash'])];const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let r,lastErr='',tries=0;
+outer:for(const m of models){for(let k=0;k<2;k++){tries++;
+try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(CFG.gkey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body})}catch(e){lastErr=e.message;r=null}
+if(r&&r.ok)break outer;
+let msg='';if(r){try{msg=(await r.clone().json()).error.message}catch(e){}lastErr='Gemini '+r.status+(msg?': '+msg:'')}
+const busy=!r||[429,500,502,503,504].includes(r.status);
+if(r&&r.status===404)continue outer;
+if(!busy)throw new Error(lastErr);
+toast(k===0?'Gemini is busy, retrying…':'Trying a backup model…');await wait(k===0?2500:1000)}}
+if(!r||!r.ok)throw new Error(lastErr.includes('503')||lastErr.includes('429')?'Gemini is overloaded right now. Your photos are kept, tap Retry in a few minutes.':lastErr);
 const j=await r.json();const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('')||'[]';
 const out=JSON.parse(txt.replace(/^```json|```$/g,''));return Array.isArray(out)?out:(out.bags||[out])}
 function fromScan(o,photo,yr){const past=yr&&yr!==String(new Date().getFullYear());
@@ -839,10 +848,14 @@ try{const small=await shrink(file,1400,.85),keep=await shrink(file,900,.8);
 const id=uid('p'),local=URL.createObjectURL(keep);let photo='';
 try{photo=await putPhoto(id,keep);LOCALPH[photo]=local}catch(err){say('Photo not uploaded: '+err.message)}
 if(!CFG.gkey){say('No Gemini key, fill it in by hand');openEd(-1,{photo,r:'',n:'',o:'',p:'',v:'',t:[],g:250,c:0,status:yr?'finished':'open',fin:yr||''});continue}
-const found=await scan(small);
-if(!found.length){say('No coffee label found in this photo');continue}
+const run=async()=>{say('Reading label…');try{const found=await scan(small);
+if(!found.length){say('No coffee label found in this photo');return}
 for(const o of found){const b=fromScan(o,photo,yr);DB.bags.push(b)}
-say('Added '+found.map(o=>(o.roaster||'')+' · '+(o.name||'')).join(', ')+'. Check them in the list.');
+say('Added '+found.map(o=>(o.roaster||'')+' · '+(o.name||'')).join(', ')+'. Check them in the list.');return 1}
+catch(err){say(err.message);const bx=document.createElement('div');bx.className='qbtns';bx.innerHTML='<button class="btn sm lime">↻ Retry</button><button class="btn sm">Fill in by hand</button>';row.appendChild(bx);
+bx.children[0].onclick=async()=>{bx.remove();if(await run()){save('Scanned a photo');refresh()}};
+bx.children[1].onclick=()=>{bx.remove();say('Filling in by hand');openEd(-1,{photo,r:'',n:'',o:'',p:'',v:'',t:[],g:250,c:0,status:yr?'finished':'open',fin:yr||''})}}};
+await run();
 }catch(err){say(err.message)}}
 save('Scanned '+files.length+' photo'+(files.length>1?'s':''));refresh()});
 
@@ -1323,6 +1336,7 @@ body.classic .ghq{display:grid;place-items:center}
 </style>
 
 <style id="blogcss">
+.qbtns{display:flex;gap:8px;margin-top:8px;flex-basis:100%}.qi{flex-wrap:wrap}
 .hlogh{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hundo{border:1.5px solid var(--line,#ddd8cf);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 .hheat{cursor:pointer}
