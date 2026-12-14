@@ -58,7 +58,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .nav button[disabled]{opacity:.3}
 .bean{position:absolute;right:-30px;top:-20px;width:150px;opacity:.18;pointer-events:none}
 .s1{background:#7cc6c6;color:#0f2a2c}.s1 .k,.s1 .lede{color:#1d4b4d}.s1 .tile{background:#2a5557;color:#f6f1e7}.s1 .big{color:#e3ff5a;text-shadow:0 2px 0 #2a5557}.s1 h2{color:#fbf6ea}.s1 .nav button{background:#2a5557;color:#fff}
-.s2{background:#e0582f}.s3{background:#94427a}.s4{background:#4a2a8c}.s5{background:#1f7a5a}.s6{background:#223074}.s7{background:#c23a4e}.s8{background:#16123a}
+.s2{background:#e0582f}.s3{background:#94427a}.s5{background:#1f7a5a}.s7{background:#c23a4e}.s8{background:#16123a}
 </style>
 <header class="gh" id="gh"><div class="brand">finjan <b>فنجان</b></div><div class="ghr"><button class="ghq" id="ghq" aria-label="?">?</button><button class="gear owner" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div></header>
 <div class="tab" id="tab-w">
@@ -125,9 +125,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </section>
 
 <style>
-.radar{width:100%;max-width:400px;margin:0 auto;display:block}
-.radar text{fill:#f6f1e7;font:600 13px Inter,sans-serif}
-.radar .p{fill:var(--lime);font:700 12px 'JetBrains Mono',monospace}
 .notes{background:var(--card);border-radius:22px;padding:14px 18px}
 .notes div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.12);font-family:Inter;font-size:21px}
 .notes div:last-child{border:0}
@@ -159,31 +156,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="nav"><button data-go="-1">‹ Prev</button><button data-go="-5">Replay ↺</button></div>
 </section>
 </main>
-<div hidden id="oldSlides"><section class="oslide s4" aria-label="Slide 4 of 9">
-<div class="k mono">04 / 09 · 2026</div>
-<h2>Your Top 5 Varieties</h2>
-<div class="rows" id="rVar"></div>
-<p class="lede" id="lVar"></p>
-<div class="nav"><button data-go="-1">‹ Prev</button><button data-go="1">Next ›</button></div>
-</section>
-<section class="oslide s6" aria-label="Slide 6 of 9">
-<div class="k mono">06 / 09 · 2026</div>
-<h2>Your Flavour Map.</h2>
-<p class="lede" style="margin:0"><span class="mono" style="color:var(--lime)" id="fTier"></span> · <span id="fLine"></span></p>
-<svg class="radar" id="radar" viewBox="-50 0 500 360" role="img" aria-label="Flavour map radar chart"></svg>
-<div class="k mono" style="text-align:center" id="fOther"></div>
-<div class="notes"><div class="mono" style="font-size:14px;color:var(--lime);border:0;padding-bottom:2px">Top cup notes</div><div id="fNotes" style="display:block;border:0;padding:0"></div></div>
-<div class="nav"><button data-go="-1">‹ Prev</button><button data-go="1">Next ›</button></div>
-</section>
-<section class="oslide s9" aria-label="Slide 7 of 9">
-<div class="k mono">07 / 09 · 2026</div>
-<h2>Your flavour wheel.</h2>
-<p class="lede" style="margin:0" id="wTeaser"></p>
-<svg class="wmini" id="wheelMini" viewBox="-305 -305 610 610" aria-hidden="true"></svg>
-<button class="cta" id="wExplore" style="margin-top:8px">Explore the wheel</button>
-<div class="nav"><button data-go="-1">‹ Prev</button><button data-go="1">Next ›</button></div>
-</section>
-</div>
 
 <style>
 .dk{max-width:560px;margin:48px auto 0;padding:0 16px}
@@ -208,7 +180,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @keyframes foil{from{background-position:120% 0}to{background-position:-120% 0}}
 .fc .tp{display:flex;justify-content:space-between;font:700 13px 'JetBrains Mono',monospace}
 .fc .og{font:700 clamp(36px,10vw,48px)/1 Inter,sans-serif;margin-top:6px}
-.fc .pr{font:600 15px Inter,sans-serif;opacity:.85}
 .fc .nm{margin-top:auto;background:rgba(251,246,234,.95);color:#1b1530;border-radius:18px;padding:14px 16px;position:relative;z-index:1}
 .nm small{display:block;font:700 12px 'JetBrains Mono',monospace;color:#5a5470}
 .nm b{display:block;font:700 24px/1.08 Inter,sans-serif;margin:3px 0 8px}
@@ -260,7 +231,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #wheel text.l2{font:700 9px Inter,sans-serif;fill:#fff}
 #wheel text.l3{font:600 8.5px Inter,sans-serif}
 #wheel text.l3.on{font-weight:800;fill:#111}
-#wheel .mk{fill:#111}
 .wl{max-width:560px;margin:8px auto 0;text-align:center}
 .wl h3{font-size:24px}
 .wl p{color:var(--mute);margin:4px 0}
@@ -324,7 +294,6 @@ dialog.ed h3{font-size:24px;margin-bottom:10px}
 .qi{display:flex;gap:10px;align-items:center;background:#2c2560;border-radius:14px;padding:8px 10px;font-size:14px}
 .qi img{width:44px;height:44px;object-fit:cover;border-radius:10px}
 .qi span{flex:1}
-.ro{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
 </style>
 
 <section class="tab pg" id="tab-h" hidden aria-label="Home">
@@ -487,9 +456,8 @@ function compute(){
 const g=bags.reduce((s,b)=>s+(+b.g||0),0);
 const notes=tally(bags,b=>b.t.map(n=>n.trim().replace(/^Mixed berries$/i,'Berries')));
 const fams=tally(bags,b=>[...new Set(b.t.map(fam).filter(Boolean))]);
-const totF=fams.reduce((s,f)=>s+f.c,0)||1;
 const origins=tally(bags,b=>b.o&&b.o!=='Blend'?b.o:null);
-S={n:bags.reduce((a,b)=>a+(b.fr??1),0),g,cups:Math.round(g/15),roasters:tally(bags,b=>b.r),origins,vars:tally(bags,varsOf),procs:tally(bags,b=>procGroup(b.p)),notes,fams,totF,
+S={n:bags.reduce((a,b)=>a+(b.fr??1),0),g,cups:Math.round(g/15),roasters:tally(bags,b=>b.r),origins,procs:tally(bags,b=>procGroup(b.p)),notes,
 anaer:bags.filter(b=>/anaer|infus|xo/i.test(b.p||'')).length,coe:bags.filter(b=>+b.c).length,ksa:bags.filter(b=>b.o==='Saudi Arabia').length,
 gesha:bags.filter(b=>varsOf(b).includes('Gesha')).length,yemen:bags.filter(b=>b.o==='Yemen').length};
 S.top=fams[0]?fams[0].k:'Sweet & caramel';S.pers=PERS[S.top];
@@ -497,20 +465,6 @@ S.top=fams[0]?fams[0].k:'Sweet & caramel';S.pers=PERS[S.top];
 
 function rows(el,list,fmt){$(el).innerHTML=list.slice(0,5).map((x,i)=>`<div class="row"><span class="n">0${i+1}</span><h3>${esc(x.k)}</h3><span class="m">${x.c}× · ${kg(x.g)}</span></div>`).join('')||'<p class="lede">Nothing yet.</p>'}
 
-function radar(){
-const svg=$('#radar'),top=S.fams.slice(0,6),cx=200,cy=180,R=110,N=Math.max(top.length,3);
-const max=Math.max(...top.map(f=>f.c),1);
-const pt=(i,r)=>[cx+r*Math.sin(2*Math.PI*i/N),cy-r*Math.cos(2*Math.PI*i/N)];
-let h='';
-for(const k of[1,.66,.33])h+=`<polygon points="${[...Array(N)].map((_,i)=>pt(i,R*k).join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,.18)"/>`;
-for(let i=0;i<N;i++)h+=`<line x1="${cx}" y1="${cy}" x2="${pt(i,R)[0]}" y2="${pt(i,R)[1]}" stroke="rgba(255,255,255,.12)"/>`;
-const poly=top.map((f,i)=>pt(i,R*(.2+.8*f.c/max)));
-h+=`<polygon points="${poly.map(p=>p.join(',')).join(' ')}" fill="rgba(217,244,90,.28)" stroke="#d9f45a" stroke-width="3" stroke-linejoin="round"/>`;
-h+=poly.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#d9f45a" stroke="#223074" stroke-width="2"/>`).join('');
-top.forEach((f,i)=>{const[x,y]=pt(i,R+34);const a=x<cx-10?'end':x>cx+10?'start':'middle';h+=`<text x="${x}" y="${y-4}" text-anchor="${a}">${esc(f.k)}</text><text class="p" x="${x}" y="${y+12}" text-anchor="${a}">${Math.round(100*f.c/S.totF)}%</text>`});
-svg.innerHTML=h;
-const rest=S.fams.slice(6);$('#fOther').textContent=rest.length?`+ ${rest.length} others · ${Math.round(100*rest.reduce((s,f)=>s+f.c,0)/S.totF)}%`:'';
-}
 
 function render(){
 compute();
@@ -523,18 +477,14 @@ const days=cur?Math.max(7,(cy-new Date(cy.getFullYear(),0,1))/864e5):(+YEAR%4?36
 const mg=S.g*10+cups*150,wk=mg/days*7,el=$('#sCaf');el.hidden=!on||!mg;
 if(on&&mg)el.innerHTML=`<span class="mono">Caffeine in ${YEAR}, estimated</span><b>~${(mg/1000).toFixed(mg<10000?1:0)} g</b><span style="display:block;font-size:15px;margin-top:6px">About <em style="font-style:normal;font-weight:700">${(Math.round(wk/50)*50).toLocaleString()} mg</em> a week, or <em style="font-style:normal;font-weight:700">${Math.round(mg/days)} mg</em> a day.</span><span style="display:block;font-size:13px;color:#5c574f;margin-top:4px">From ${kg(S.g)} of beans${cups?' and '+cups+' café cup'+(cups>1?'s':''):''}${cur?', so far this year':''}.</span>`}
 $('#sLine').innerHTML=o1?(isOwner()?`You got through <b>${bagCount(S.n)} bags</b>. <b>${esc(o1.k)}</b> was your favourite origin, with ${o1.c} bags.`:`<b>${bagCount(S.n)} bags</b> this year. <b>${esc(o1.k)}</b> was the favourite origin, with ${o1.c} bags.`):'';
-rows('#rRoast',S.roasters);rows('#rOrig',S.origins);rows('#rVar',S.vars);
+rows('#rRoast',S.roasters);rows('#rOrig',S.origins);
 const r1=S.roasters[0];$('#lRoast').innerHTML=r1?(isOwner()?`<b>${esc(r1.k)}</b> was your go-to, out of <b>${S.roasters.length} roasters</b> you tried.`:`<b>${esc(r1.k)}</b> was the go-to, out of <b>${S.roasters.length} roasters</b>.`):'';
 $('#lOrig').innerHTML=`Coffee from <b>${S.origins.length} countries</b>${S.ksa?`, including <b>${S.ksa}</b> grown right here in Saudi`:''}.`;
-$('#lVar').innerHTML=S.gesha?`<b>${S.gesha} Gesha${S.gesha>1?'s':''}</b> this year. Fancy.`:'';
+
 const pm=Math.max(...S.procs.map(p=>p.c),1);
 $('#rProc').innerHTML=S.procs.map(p=>`<div class="pbar"><span>${esc(p.k)}</span><span><em style="width:${100*p.c/pm}%"></em></span><b>${p.c}×</b></div>`).join('');
 $('#lProc').innerHTML=`<b>${Math.round(100*S.anaer/Math.max(S.n,1))}%</b> of the bags were anaerobic, infused or experimental. Bold, funky choices.`;
-const visited=S.fams.length;
-$('#fTier').textContent=visited>=8?'The Explorer':visited>=5?'The Wanderer':'The Loyalist';
-$('#fLine').textContent=visited>=FAM.length?`Tasted all ${FAM.length} flavour families.`:`Tasted ${visited} of ${FAM.length} flavour families.`;
-radar();
-$('#fNotes').innerHTML=S.notes.slice(0,4).map(x=>`<div><span>${esc(x.k)}</span><b>${x.c}×</b></div>`).join('');
+
 const H=[['Award winners',S.coe,'Cup of Excellence'],['Saudi grown',S.ksa,'Jazan and local lots'],['Café cups',(DB.cafes||[]).filter(c=>String(c.date).startsWith(YEAR)).length,'Logged in the Cafés tab'],['Gesha',S.gesha,'The fancy stuff']];
 $('#hl').innerHTML=H.map(h=>`<div class="tile"><span class="mono">${h[0]}</span><b>${h[1]}</b><small style="color:var(--mute);font-size:13px">${h[2]}</small></div>`).join('');
 const sm=[...bags].sort((a,b)=>a.g-b.g)[0];
@@ -691,8 +641,7 @@ h+=lbl(R[3]+6,(c0+c1x)/2,(n?'● ':'')+k3.n+(n?' '+n+'×':''),'l3'+(n?' on':''),
 for(const k2b of[k2])if(!k2b.kids.length&&own(k2b.n)){}
 b0=b1}a=a1}
 h+=`<circle r="${R[0]-2}" fill="#fff"/><text y="-6" text-anchor="middle" style="fill:#111;font:700 28px Inter,sans-serif">${lit}/${total}</text><text y="14" text-anchor="middle" style="fill:#555;font:600 11px Inter,sans-serif">flavours tasted</text>`;
-$('#wheel').innerHTML=h;const wm=$('#wheelMini');if(wm)wm.innerHTML=h;const ww=$('#wtWheel');if(ww)ww.innerHTML=h;try{renderCover(lit)}catch(e){}
-{const fc={};bags.forEach(b=>(b.t||[]).forEach(t=>{const f=fam(t);if(f)fc[f]=(fc[f]||0)+1}));const top=Object.entries(fc).sort((a,b)=>b[1]-a[1])[0];const wt=$('#wTeaser');if(wt)wt.innerHTML=top?`You lit up <b>${lit}</b> flavours. <b>${esc(top[0])}</b> came up the most.`:'Add tasting notes to light it up.'}}
+$('#wheel').innerHTML=h;const ww=$('#wtWheel');if(ww)ww.innerHTML=h;try{renderCover(lit)}catch(e){}}
 const findK=n=>{let f=null;(function w(xs){for(const x of xs){if(x.n===n&&!f)f=x;if(x.kids)w(x.kids)}})(T.nodes);return f};
 $('#wheel').addEventListener('click',e=>{const p=e.target.closest('path[data-k]');if(!p)return;const k=findK(p.dataset.k);
 wsel=wsel===k?null:k;drawWheel();
@@ -1132,7 +1081,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif!important;font-weight:800!imp
 .deck{border-radius:28px}
 .slide{color:var(--ink)!important;border:1px solid var(--line)}
 .slide h2{color:var(--ink)!important;font-size:clamp(38px,10.5vw,52px)}
-.s1{background:#fff!important}.s2{background:#ffe6d4!important}.s3{background:#ece4ff!important}.s4{background:#dff2e6!important}.s5{background:#fff3c4!important}.s6{background:#ffe3f1!important}.s7{background:#e0edff!important}.s8{background:#fff!important}
+.s1{background:#fff!important}.s2{background:#ffe6d4!important}.s3{background:#ece4ff!important}.s5{background:#fff3c4!important}.s7{background:#e0edff!important}.s8{background:#fff!important}
 .slide .k,.slide .lede,.s1 .k,.s1 .lede{color:#5c574f!important}.lede b{color:var(--ink)!important}
 .big,.s1 .big{color:var(--ink)!important;text-shadow:none!important;font-weight:800!important;letter-spacing:-.07em;font-size:clamp(120px,36vw,180px)!important;line-height:.82}
 .big+div{color:var(--ink)!important;font-family:Inter!important;font-weight:700!important;letter-spacing:-.03em;font-size:28px!important}
@@ -1144,8 +1093,6 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif!important;font-weight:800!imp
 .nav button[data-go="-1"]{background:transparent!important;color:var(--ink)!important;border:1.5px solid var(--ink)!important}
 .bean{display:none}
 .pbar span:nth-child(2){background:rgba(0,0,0,.08)}.pbar em{background:var(--ink)}
-.radar text{fill:var(--ink)!important}.radar .p{fill:var(--acc)!important}
-.radar polygon,.radar circle,.radar line{stroke:rgba(0,0,0,.15)}
 .notes{background:var(--card)}.notes div{border-color:var(--line)}.notes b,.notes .mono{color:var(--acc)!important}
 .persona{color:var(--ink)!important}
 .cta{background:var(--ink)!important;color:#fff!important;border-radius:999px!important;font-family:Inter!important;font-weight:700!important;font-size:16px!important}
@@ -1159,7 +1106,7 @@ h1,h2,h3,h4{font-family:Inter,system-ui,sans-serif!important;font-weight:800!imp
 .fc::after{display:none}
 .fc .wv{position:absolute;left:0;right:0;top:16%;height:46%}
 .fc .tp{position:absolute;left:18px;right:18px;top:16px;font:500 11px 'JetBrains Mono',monospace!important;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
-.fc .og,.fc .pr{display:none}
+.fc .og{display:none}
 .fc .nm{position:absolute!important;left:12px;right:12px;bottom:12px;margin:0!important;background:#faf8f4!important;border-radius:18px;padding:14px 16px!important}
 .nm small{font:500 10px 'JetBrains Mono',monospace!important;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)!important}
 .nm .o2{display:block;font:800 34px/0.95 Inter;letter-spacing:-.05em;color:var(--ink);margin-top:4px}
@@ -1216,11 +1163,7 @@ body:not(.classic) .brand{font-size:28px!important}body:not(.classic) .brand b{f
 .tabbar [data-t="s"]{display:none!important}
 body.own .tabbar [data-t="h"]{order:1}body.own .tabbar [data-t="b"]{order:2}body.own .tabbar [data-t="c"]{order:3}body.own .tabbar [data-t="w"]{order:4}
 body:not(.own) .tabbar [data-t="h"]{order:1}body:not(.own) .tabbar [data-t="b"]{order:2}body:not(.own) .tabbar [data-t="c"]{order:3}body:not(.own) .tabbar [data-t="w"]{order:4}
-.wtabs{position:sticky;top:0;z-index:20;display:flex;gap:6px;max-width:560px;margin:28px auto 0;padding:10px 16px;background:var(--bg);overflow-x:auto}
-.wtabs button{flex:1;border:1.5px solid #d8d4cc;background:transparent;color:var(--ink);border-radius:999px;padding:9px 12px;font:600 14px Inter,sans-serif;min-height:42px;cursor:pointer}
-.wtabs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .wsec{margin-top:18px!important}#wsShare{max-width:560px;margin:18px auto 0;padding:0 16px;text-align:center}
-.wmini{display:block;width:min(260px,62vw);margin:10px auto 0;background:#fff;border-radius:50%;pointer-events:none}
 .wheelw.hint #wheel{animation:wpulse 1.6s ease-in-out 3}
 @keyframes wpulse{50%{transform:scale(1.03);box-shadow:0 0 0 10px rgba(226,101,27,.15)}}
 .ychips{display:flex;gap:6px;overflow-x:auto;margin:6px 0 4px;padding-bottom:2px}
@@ -1263,9 +1206,7 @@ dialog.sheet .card2{background:none!important;border:0!important;padding:0}
 .hsm .hcups{font-weight:700;color:inherit}
 .hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
 .hgrid .tile{padding:14px}.hgrid .tile b{display:block;margin-top:4px}
-body.classic .hgrid .tile .mono{color:#4a4566!important;opacity:1!important}body.classic .hgrid .tile b{color:#16123a!important}
-body.classic .wtabs button,body.classic .ychips button{border-color:rgba(255,255,255,.2);color:#f6f1e7}
-body.classic .wtabs button.on,body.classic .ychips button.on{background:#d9f45a;border-color:#d9f45a;color:#16123a}
+body.classic .hgrid .tile .mono{color:#4a4566!important;opacity:1!important}body.classic .hgrid .tile b{color:#16123a!important}body.classic .ychips button{border-color:rgba(255,255,255,.2);color:#f6f1e7}body.classic .ychips button.on{background:#d9f45a;border-color:#d9f45a;color:#16123a}
 body.classic .fab{background:#d9f45a;color:#16123a}
 body.classic dialog.sheet{background:#1b1640;color:#f6f1e7}
 body.classic .hero{background:#1e1940;border:0}body.classic .hbig{font-family:Fredoka,sans-serif;font-weight:700;color:#d9f45a}body.classic .hsm,body.classic .hb{color:rgba(246,241,231,.75)}body.classic .hb b{color:#f6f1e7}body.classic .hb.now i{background:#d9f45a}body.classic .hb i{background:rgba(255,255,255,.15)}
@@ -1361,7 +1302,7 @@ body.classic .yr{background:#1e1940!important;border:0!important;color:#f6f1e7!i
 body.classic .bars i{background:rgba(255,255,255,.2)!important}body.classic .bars i.on{background:#d9f45a!important}
 body.classic .slide{border:0!important;color:#fbf6ea!important}body.classic .slide h2{color:#fbf6ea!important}
 body.classic .s1{background:#7cc6c6!important;color:#0f2a2c!important}body.classic .s1 h2{color:#0f2a2c!important}
-body.classic .s2{background:#e0582f!important}body.classic .s3{background:#94427a!important}body.classic .s4{background:#4a2a8c!important}body.classic .s5{background:#1f7a5a!important}body.classic .s6{background:#223074!important}body.classic .s7{background:#c23a4e!important}body.classic .s8{background:#16123a!important}
+body.classic .s2{background:#e0582f!important}body.classic .s3{background:#94427a!important}body.classic .s5{background:#1f7a5a!important}body.classic .s7{background:#c23a4e!important}body.classic .s8{background:#16123a!important}
 body.classic .slide .k,body.classic .slide .lede{color:rgba(251,246,234,.8)!important}body.classic .s1 .k,body.classic .s1 .lede{color:#1d4446!important}body.classic .lede b{color:#d9f45a!important}body.classic .s1 .lede b{color:#0f2a2c!important}
 body.classic .big{color:#d9f45a!important}body.classic .s1 .big{color:#e3ff5a!important;text-shadow:0 2px 0 #2a5557!important}
 body.classic .big+div{color:#fbf6ea!important;font-family:Fredoka!important}body.classic .s1 .big+div{color:#0f2a2c!important}
@@ -1371,7 +1312,6 @@ body.classic #sCaf{background:#2a5557!important}body.classic #sCaf span{color:#c
 body.classic .row{background:rgba(10,6,30,.38)!important;border:0!important}body.classic .row .n{color:#d9f45a!important}body.classic .row .m{color:#f6f1e7!important}
 body.classic .nav button{background:#d9f45a!important;color:#16123a!important}body.classic .nav button[data-go="-1"]{background:rgba(0,0,0,.25)!important;color:#fff!important;border:0!important}
 body.classic .pbar span:nth-child(2){background:rgba(0,0,0,.25)!important}body.classic .pbar em{background:#d9f45a!important}
-body.classic .radar text{fill:#f6f1e7!important}body.classic .radar .p{fill:#d9f45a!important}
 body.classic .notes b,body.classic .notes .mono{color:#d9f45a!important}body.classic .persona{color:#fbf6ea!important}
 body.classic .cta{background:#d9f45a!important;color:#16123a!important}
 body.classic .dk>p,body.classic .pg>p,body.classic .wleg p{color:rgba(246,241,231,.72)!important}
@@ -1417,8 +1357,6 @@ body.classic .nav button{font-family:Fredoka!important;font-weight:600!important
 body.classic .s1 .big{text-shadow:0 2px 0 #2a5557!important}
 body.classic .pbar{font-family:Fredoka!important;font-size:21px!important}
 body.classic .pbar b{font-family:"Space Mono"!important;font-size:16px!important}
-body.classic .radar text{font:600 13px Manrope,sans-serif!important}
-body.classic .radar .p{font:700 12px "Space Mono",monospace!important}
 body.classic .notes div{font-family:Fredoka!important;font-size:21px!important}
 body.classic .notes b{font-family:"Space Mono"!important;font-size:17px!important}
 body.classic .persona{font-size:clamp(46px,13vw,72px)!important}
@@ -1429,7 +1367,6 @@ body.classic .dfl button{font:600 14px Manrope,sans-serif!important}
 body.classic .f summary{font:700 14px 'Space Mono',monospace!important}
 body.classic .fc .tp{font:700 13px "Space Mono",monospace!important}
 body.classic .fc .og{font:700 clamp(36px,10vw,48px)/1 Fredoka,sans-serif!important}
-body.classic .fc .pr{font:600 15px Manrope,sans-serif!important}
 body.classic .nm small{font:700 12px "Space Mono",monospace!important}
 body.classic .nm b{font:700 24px/1.08 Fredoka,sans-serif!important}
 body.classic .nt i{font-size:12px!important;font-weight:700!important}
@@ -1469,7 +1406,6 @@ body.classic .note{font-size:13px!important}
 body.classic .toast{font-weight:700!important}
 body.classic dialog.ed h3{font-size:24px!important}
 body.classic .qi{font-size:14px!important}
-body.classic .ro{font-size:13px!important}
 /* end classic typography */
 body.classic h1,body.classic h2,body.classic h3{letter-spacing:-.01em!important}
 body.classic .slide,body.classic .slide h2{color:#f6f1e7!important}
