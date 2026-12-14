@@ -334,8 +334,9 @@ dialog.ed h3{font-size:24px;margin-bottom:10px}
 <div id="hLow"></div>
 <h3 class="hsub">Open bags</h3>
 <div class="hbags" id="hBags"></div>
-<h3 class="hsub">Last 30 days</h3>
+<div class="hlogh"><h3 class="hsub">Last 30 days</h3><button class="hundo owner" id="hUndo">↩ Undo last cup</button></div>
 <div class="hheat" id="hHeat"></div>
+<button class="hlog" id="hLog">Brew log ›</button>
 <div class="hgrid" id="hGrid"></div>
 </section>
 
@@ -344,6 +345,7 @@ dialog.ed h3{font-size:24px;margin-bottom:10px}
 <p>Every bag you've bought.</p>
 <div class="ychips" id="bchips"></div>
 <div class="queue" id="queue"></div>
+<dialog class="sheet" id="blog"><div class="grab"></div><h3>Brew log</h3><div id="blogB"></div><button class="btn ghost" style="width:100%;margin-top:14px" onclick="this.closest('dialog').close()">Close</button></dialog>
 <dialog class="sheet" id="bsheet"><div class="grab"></div><h3>Add bags</h3>
 <label class="btn lime sbig" for="snap">📷 Scan bag photos</label>
 <input type="file" id="snap" accept="image/*" multiple hidden>
@@ -718,7 +720,7 @@ const DOSE=()=>{const v=+localStorage.getItem('fj_dose');return v>0?v:15};
 function toastUndo(t,undo){const d=document.createElement('div');d.className='toast';d.style.cssText+='display:flex;gap:14px;align-items:center';d.innerHTML=`<span>${esc(t)}</span><button style="background:none;border:0;color:inherit;font:700 14px Inter,sans-serif;text-decoration:underline;cursor:pointer">Undo</button>`;
 document.body.appendChild(d);const tm=setTimeout(()=>d.remove(),5000);d.querySelector('button').onclick=()=>{clearTimeout(tm);d.remove();undo()}}
 function brew(i,g){const b=DB.bags[i];if(!b||b.status==='finished')return;g=g||DOSE();const left0=leftOf(b);if(left0<=0){askFinish(i);return}
-const use=Math.min(g,left0),entry={d:today(),g:use};b.brews=[...(b.brews||[]),entry];save('Brewed '+use+' g of '+b.n);refresh();if(cvD.open&&cvD.dataset.i==String(i))viewBag(i);
+const use=Math.min(g,left0),entry={d:today(),g:use,t:Date.now()};b.brews=[...(b.brews||[]),entry];save('Brewed '+use+' g of '+b.n);refresh();if(cvD.open&&cvD.dataset.i==String(i))viewBag(i);
 const left=leftOf(b);toastUndo(left?`${b.n}: ${left} g left, about ${Math.floor(left/DOSE())} cups`:`${b.n} is empty`,()=>{b.brews=b.brews.filter(r=>r!==entry);if(!b.brews.length)delete b.brews;save('Undo brew');refresh();if(cvD.open&&cvD.dataset.i==String(i))viewBag(i)});
 if(!left)setTimeout(()=>askFinish(i),400)}
 function setLeft(i,left){const b=DB.bags[i];const cur=leftOf(b),delta=cur-left;if(!delta)return;b.brews=[...(b.brews||[]),{d:today(),g:delta,adj:1}];save('Adjusted '+b.n);refresh();if(!leftOf(b))askFinish(i)}
@@ -889,7 +891,7 @@ function brewPanel(i){const b=DB.bags[i],L=leftOf(b),G=+b.g||250,d=DOSE();
 return`<div class="bp" data-i="${i}"><div class="bph"><span class="mono">Left in bag</span><b id="bpL">${L} g</b><small id="bpC">about ${Math.floor(L/d)} cups</small></div>
 <input type="range" class="bpr" min="0" max="${G}" step="5" value="${L}" aria-label="Grams left in the bag" style="--f:${(100*L/G).toFixed(1)}%">
 <div class="bpd"><span class="mono">Dose</span>${[15,18,20,25,30].map(x=>`<button class="${x===d?'on':''}" data-dose="${x}">${x} g</button>`).join('')}<button class="${[15,18,20,25,30].includes(d)?'':'on'}" data-dose="c">${[15,18,20,25,30].includes(d)?'Custom':d+' g ✎'}</button></div>
-<button class="btn lime bpb" data-vbrew="${i}">☕ Brewed a cup <small>−${d} g</small></button></div>`}
+<button class="btn lime bpb" data-vbrew="${i}">☕ Brewed a cup <small>−${d} g</small></button>${(()=>{const h=(b.brews||[]).map((r,k)=>({r,k})).filter(x=>!x.r.adj).reverse();return h.length?`<div class="bph2"><span class="mono">Cups from this bag · ${h.length}</span>${h.slice(0,6).map(x=>`<div class="blr"><span class="bln">${fmtDay(x.r.d)}</span><b>${x.r.g} g</b><button class="blx" data-bi="${i}" data-bk="${x.k}" aria-label="Remove this cup">✕</button></div>`).join('')}${h.length>6?`<button class="hlog" style="margin:6px 0 0" onclick="openLog()">See all in Brew log ›</button>`:''}</div>`:''})()}</div>`}
 function viewBag(i){const b=DB.bags[i];if(!b)return;cvD.dataset.i=String(i);
 viewCard({t:b.t||[],p:b.p,g:b.g,coe:+b.c,tagL:(b.p||'')+(+b.c?' · CoE':''),tagR:b.g+' g',big:b.o||'Blend',sub:b.v||'',small:b.r,title:b.n,photo:phURL(b),
 rows:[['Origin',b.o],['Process',b.p],['Variety',b.v],['Bag',(+b.e?'~':'')+b.g+' g'],['Flavour',famsOf({t:b.t||[]}).join(', ')],['Notes',(b.t||[]).join(', ')]],
@@ -1086,6 +1088,19 @@ const en=()=>{if(tm){clearTimeout(tm);tm=0}};
 document.addEventListener('click',e=>{if(held&&e.target.closest('[data-brew]')){held=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-brew]'))e.preventDefault()})}
 $('#ghq').onclick=nikah;
+/* brew log + undo */
+function allBrews(){const out=[];DB.bags.forEach((b,i)=>(b.brews||[]).forEach((r,k)=>{if(!r.adj)out.push({b,i,r,k})}));return out.sort((a,c)=>(c.r.d||'').localeCompare(a.r.d||'')||((c.r.t||0)-(a.r.t||0))||(c.k-a.k))}
+function lastBrew(){return allBrews()[0]}
+function removeBrew(i,entry,quiet){const b=DB.bags[i];if(!b||!b.brews)return;b.brews=b.brews.filter(r=>r!==entry);if(!b.brews.length)delete b.brews;save('Removed cup from '+b.n);refresh();if(cvD.open&&cvD.dataset.i==String(i))viewBag(i);if($('#blog').open)renderLog();
+if(!quiet)toastUndo(`Removed ${entry.g} g from ${b.n}`,()=>{b.brews=[...(b.brews||[]),entry];save('Restored cup');refresh();if(cvD.open&&cvD.dataset.i==String(i))viewBag(i);if($('#blog').open)renderLog()})}
+function undoLast(){const L=lastBrew();if(!L){toast('No cups to undo');return}removeBrew(L.i,L.r)}
+const fmtDay=d=>{const t=today(),y=new Date(Date.now()-864e5).toISOString().slice(0,10);if(d===t)return'Today';if(d===y)return'Yesterday';const x=new Date(d+'T12:00');return x.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:d.slice(0,4)===t.slice(0,4)?undefined:'numeric'})};
+function renderLog(){const all=allBrews(),own=isOwner();const by={};all.forEach(x=>(by[x.r.d]=by[x.r.d]||[]).push(x));
+const days=Object.keys(by).sort().reverse(),tot=all.reduce((s,x)=>s+(+x.r.g||0),0);
+$('#blogB').innerHTML=all.length?`<p class="blsum">${all.length} cup${all.length===1?'':'s'} logged · ${tot.toLocaleString('en')} g</p>`+days.map(d=>`<div class="bld"><div class="bldh"><b>${fmtDay(d)}</b><span class="mono">${by[d].length} cup${by[d].length===1?'':'s'}</span></div>${by[d].map(x=>`<div class="blr"><span class="bldot" style="background:${wcol(x.b).bg}"></span><span class="bln">${esc(x.b.n)}<small>${esc(x.b.r||'')}</small></span><b>${x.r.g} g</b>${own?`<button class="blx" data-bi="${x.i}" data-bk="${x.k}" aria-label="Remove this cup">✕</button>`:''}</div>`).join('')}</div>`).join(''):`<p class="empty">No cups logged yet.${own?' Tap ☕ Brewed a cup on a bag to start.':''}</p>`}
+function openLog(){renderLog();openSheet('#blog')}
+document.addEventListener('click',e=>{const x=e.target.closest('.blx');if(!x)return;const b=DB.bags[+x.dataset.bi],r=b&&b.brews&&b.brews[+x.dataset.bk];if(r)removeBrew(+x.dataset.bi,r)});
+$('#hUndo').onclick=undoLast;$('#hLog').onclick=openLog;$('#hHeat').onclick=openLog;
 async function boot(){tpWalk(document.body);applyOwner();fromHash();await load();refresh();fromHash();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}
 boot();
@@ -1307,6 +1322,22 @@ body.classic .ghq{display:grid;place-items:center}
 .nkx{display:block;margin:12px auto 0;background:none;border:0;font:500 13px Inter,sans-serif;color:#9a948a;cursor:pointer;padding:6px 10px;transition:transform .3s cubic-bezier(.2,1.4,.4,1),opacity .3s}
 </style>
 
+<style id="blogcss">
+.hlogh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hundo{border:1.5px solid var(--line,#ddd8cf);background:transparent;color:inherit;border-radius:999px;padding:8px 14px;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.hheat{cursor:pointer}
+.hlog{display:block;background:none;border:0;color:inherit;font:700 14px Inter,sans-serif;padding:8px 0;margin:-4px 0 10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+#blogB{max-height:58vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.blsum{font:500 14px Inter,sans-serif;opacity:.7;margin:0 0 10px}
+.bld{margin-bottom:14px}.bldh{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid rgba(0,0,0,.08);padding-bottom:6px;margin-bottom:4px}.bldh b{font:700 16px Inter,sans-serif}
+.blr{display:flex;align-items:center;gap:10px;padding:8px 0}
+.bldot{width:14px;height:14px;border-radius:50%;flex:none}
+.bln{flex:1;font:600 15px Inter,sans-serif;min-width:0}.bln small{display:block;font-weight:400;font-size:12px;opacity:.6}
+.blr>b{font:600 14px 'JetBrains Mono',monospace}
+.blx{width:32px;height:32px;border-radius:50%;border:0;background:rgba(0,0,0,.06);color:inherit;font-size:13px;cursor:pointer;flex:none}
+.bph2{margin-top:16px;border-top:1px solid rgba(0,0,0,.08);padding-top:10px}
+body.classic .bldh{border-color:rgba(255,255,255,.12)}body.classic .blx{background:rgba(255,255,255,.1)}body.classic .bph2{border-color:rgba(255,255,255,.12)}body.classic .hundo{border-color:rgba(255,255,255,.25)}
+</style>
 <style id="theme-classic">
 body.classic{--bg:#14112b;--ink:#f6f1e7;--lime:#d9f45a;--acc:#d9f45a;--mute:rgba(246,241,231,.72);--card:rgba(10,6,30,.38);--line:rgba(255,255,255,.1);background:#14112b!important;color:#f6f1e7!important;font-family:Manrope,system-ui,sans-serif!important}
 body.classic h1,body.classic h2,body.classic h3,body.classic h4,body.classic .big,body.classic .brand,body.classic .nm .o2,body.classic .tile b,body.classic .stat b,body.classic .persona{font-family:Fredoka,Manrope,sans-serif!important;letter-spacing:0!important}
