@@ -1385,7 +1385,14 @@
    "status": "open",
    "fin": "",
    "added": "2026-12-14",
-   "photo": "photos/pmxnghivl81ys.jpg"
+   "photo": "photos/pmxnghivl81ys.jpg",
+   "brews": [
+    {
+     "d": "2026-12-15",
+     "g": 18,
+     "t": 1797348524386
+    }
+   ]
   }
  ],
  "cafes": []
