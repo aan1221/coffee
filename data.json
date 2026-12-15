@@ -1352,7 +1352,14 @@
    "status": "open",
    "fin": "",
    "added": "2026-12-14",
-   "photo": "photos/pmxngb83y7nrn.jpg"
+   "photo": "photos/pmxngb83y7nrn.jpg",
+   "brews": [
+    {
+     "d": "2026-12-15",
+     "g": 18,
+     "t": 1797315625234
+    }
+   ]
   },
   {
    "id": "bmxngiza8k2j2",
