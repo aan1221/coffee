@@ -1,4 +1,4 @@
-const C='coffee-v50',ART='finjan-art-1';
+const C='coffee-v51',ART='finjan-art-1';
 const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./AfternoonCoffee.ttf'];
 self.addEventListener('install',e=>{e.waitUntil(Promise.all([caches.open(C).then(c=>c.addAll(FILES)),caches.open(ART).then(c=>c.add('./art.bin'))]).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!==ART).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
